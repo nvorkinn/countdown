@@ -47,7 +47,7 @@ def point(place: Postcode) -> str:
 
 
 def to_alerts(payload: dict[str, Any]) -> list[NwsAlert]:
-    """Return the alerts in an /alerts/active answer, each Feature's properties; leaves out (and counts) any unreadable."""
+    """Return the alerts in an /alerts/active answer, each Feature's properties, leaving out any unreadable."""
     alerts: list[NwsAlert] = []
     unread = 0
     for feature in payload.get("features") or []:

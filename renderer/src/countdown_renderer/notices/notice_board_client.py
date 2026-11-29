@@ -143,23 +143,30 @@ class NoticeBoardClient(AbstractClient[NoticeBoardSettings]):
                 self.sources.append(self._default_holidays())
             return
         self.location = location
-        if self.american:
-            pass  # no e-paper notices about a US place (yet): not the UK's bank holidays, weather, floods or roads
-        elif self.norwegian:
-            self.sources += [NorwegianHolidaySource(self.session), StoredMetAlertsSource(self.session, location)]
-            if self.address:
-                self.sources.append(StoredBinCollectionSource(self.session, self.address))
-        else:
-            self.sources += [
-                StoredBankHolidaySource(location.country),
-                StoredMetOfficeWarningsSource(self.session, location, self.postcode),
-                StoredFloodWarningsSource(self.session, self.postcode),
-                StoredTflRoadSource(self.session, self.postcode),
-            ]
+        self.sources += self._place_sources(location, self.postcode)
         # Otherwise a quiet board gives no sign the postcode was placed. Nothing about where: not its area, region or
         # bank holidays' division either, as each says roughly where the board, and someone's home, is. Debug, not
         # info: the board is built afresh for every render, and a frame gets no log line of its own.
         logger.debug("Notice board: found the postcode's location; reading its local notices")
+
+    def _place_sources(self, location: Postcode, postcode: str) -> list[NoticeSource]:
+        """Return the sources about the placed postcode's place, by its country."""
+        if self.american:
+            return []  # no e-paper notices about a US place (yet): not the UK's bank holidays, weather, floods or roads
+        if self.norwegian:
+            sources: list[NoticeSource] = [
+                NorwegianHolidaySource(self.session),
+                StoredMetAlertsSource(self.session, location),
+            ]
+            if self.address:
+                sources.append(StoredBinCollectionSource(self.session, self.address))
+            return sources
+        return [
+            StoredBankHolidaySource(location.country),
+            StoredMetOfficeWarningsSource(self.session, location, postcode),
+            StoredFloodWarningsSource(self.session, postcode),
+            StoredTflRoadSource(self.session, postcode),
+        ]
 
     def _read(
         self, sources: list[NoticeSource], now: datetime

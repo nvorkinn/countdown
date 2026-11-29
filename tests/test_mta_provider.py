@@ -1,7 +1,7 @@
 """The MTA providers against mocked MTA feeds (responses): the subway's departures, and its alerts.
 
-The realtime feeds are GTFS-realtime protobufs, built here with gtfs-realtime-bindings; the static GTFS is a zip of a few
-stops, built here too, and the station list a few of its rows.
+The realtime feeds are GTFS-realtime protobufs, built here with gtfs-realtime-bindings; the static GTFS is a zip of a
+few stops, built here too, and the station list a few of its rows.
 """
 
 import asyncio
@@ -55,17 +55,29 @@ STOPS = [
     ("420S", "Bowling Green"),
 ]
 STATIONS = [
-    {"GTFS Stop ID": "127", "Daytime Routes": "1 2 3", "North Direction Label": "Uptown & The Bronx",
-     "South Direction Label": "Downtown & Brooklyn"},  # fmt: skip
-    {"GTFS Stop ID": "A27", "Daytime Routes": "A C E", "North Direction Label": "Uptown - Queens",
-     "South Direction Label": "Downtown & Brooklyn"},  # fmt: skip
-    {"GTFS Stop ID": "420", "Daytime Routes": "4 5", "North Direction Label": "Uptown & The Bronx",
-     "South Direction Label": ""},  # fmt: skip
+    {
+        "GTFS Stop ID": "127",
+        "Daytime Routes": "1 2 3",
+        "North Direction Label": "Uptown & The Bronx",
+        "South Direction Label": "Downtown & Brooklyn",
+    },
+    {
+        "GTFS Stop ID": "A27",
+        "Daytime Routes": "A C E",
+        "North Direction Label": "Uptown - Queens",
+        "South Direction Label": "Downtown & Brooklyn",
+    },
+    {
+        "GTFS Stop ID": "420",
+        "Daytime Routes": "4 5",
+        "North Direction Label": "Uptown & The Bronx",
+        "South Direction Label": "",
+    },
 ]
 
 
 def static_zip() -> bytes:
-    """A static GTFS with just the stops the tests use."""
+    """Return a static GTFS with just the stops the tests use."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         stops = io.StringIO()
@@ -93,7 +105,7 @@ def at(minutes: float) -> int:
 
 
 def feed(*trips: tuple[str, str, list[tuple[str, float]]]) -> bytes:
-    """A GTFS-realtime feed of `trips`: each its trip id, route id and (stop id, minutes from NOW) calls in order."""
+    """Return a GTFS-realtime feed of `trips`: each a trip id, route id and (stop id, minutes from NOW) calls."""
     message = gtfs_realtime_pb2.FeedMessage()
     message.header.gtfs_realtime_version = "1.0"
     message.header.timestamp = int(NOW.timestamp())
@@ -170,9 +182,7 @@ def test_a_stations_departures_are_both_its_platforms_soonest_first_by_direction
 
     assert (stored.stop_id, stored.name, stored.mode, stored.modes) == ("MTA:127", "Times Sq-42 St", "subway", [])
     assert stored.fetched_at == NOW
-    assert [
-        (d.line, d.destination, d.expected_at, d.platform, d.vehicle_id) for d in stored.departures
-    ] == [
+    assert [(d.line, d.destination, d.expected_at, d.platform, d.vehicle_id) for d in stored.departures] == [
         ("1", "Van Cortlandt Park-242 St", NOW + timedelta(minutes=2), "Uptown & The Bronx", "101450_1..N03R"),
         ("2", "Flatbush Av-Brooklyn College", NOW + timedelta(minutes=3), "Downtown & Brooklyn", "100900_2..S01R"),
         ("6X", "Van Cortlandt Park-242 St", NOW + timedelta(minutes=5), "Uptown & The Bronx", "102000_6..N01X"),

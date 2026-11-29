@@ -290,7 +290,9 @@ class MtaSubwayProvider:
         if not static.stations and self.static is not None:
             static = StaticData(static.names, self.static.stations, now)
         self.static = static
-        logger.info("Loaded the MTA's static GTFS: %d stops, %d stations listed", len(static.names), len(static.stations))
+        logger.info(
+            "Loaded the MTA's static GTFS: %d stops, %d stations listed", len(static.names), len(static.stations)
+        )
         return static
 
     def _snapshot(self) -> Snapshot:
@@ -336,7 +338,7 @@ def _period(period: dict[str, Any]) -> MtaActivePeriod:
 
 
 def to_alert(entity: dict[str, Any]) -> MtaAlert | None:
-    """Turn one FeedEntity of the alerts feed into the stored MtaAlert; None for one that isn't an alert with a header."""
+    """Turn one FeedEntity of the alerts feed into the stored MtaAlert; None for one that isn't an alert with text."""
     alert = entity.get("alert")
     header = _english((alert or {}).get("header_text"))
     if not entity.get("id") or not alert or not header:

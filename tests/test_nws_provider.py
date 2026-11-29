@@ -65,7 +65,8 @@ def make_provider(*places: Postcode) -> NwsProvider:
 
 
 @pytest.mark.parametrize(
-    ("postcode", "american"), [("10036", True), ("00501", True), ("0150", False), ("SE17 3LL", False), ("100361", False)]
+    ("postcode", "american"),
+    [("10036", True), ("00501", True), ("0150", False), ("SE17 3LL", False), ("100361", False)],
 )
 def test_a_us_zip_code_is_five_digits(postcode, american):
     assert is_us_zip(postcode) is american

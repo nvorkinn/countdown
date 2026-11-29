@@ -80,7 +80,10 @@ class LocationsProvider:
     announces = keys.LOCATION_CHANGED
 
     def __init__(self, session: requests.Session, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
-        """Ask postcodes.io, Kartverket and Zippopotam through `session`; `now` stamps fetched_at (a parameter for the tests)."""
+        """Ask postcodes.io, Kartverket and Zippopotam through `session`.
+
+        `now` stamps fetched_at (a parameter for the tests).
+        """
         self.session = session
         self.now = now
         # Postcode -> what was last looked up for it. Only grows (a hundred bytes or so each), like the other place
@@ -135,7 +138,9 @@ class LocationsProvider:
             location = last.model_copy(update={"fetched_at": now})
         else:
             if place is None:
-                logger.warning("A subscribed postcode isn't one postcodes.io, Kartverket or Zippopotam knows; stored as not found")
+                logger.warning(
+                    "A subscribed postcode isn't one postcodes.io, Kartverket or Zippopotam knows; stored as not found"
+                )
             location = StoredLocation(fetched_at=now, postcode=postcode, found=place is not None, location=place)
         self.locations[postcode] = location
         return location
