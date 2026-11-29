@@ -26,6 +26,8 @@ from countdown_providers.locations.main import LocationsProvider
 from countdown_providers.locations.reader import LocationReader
 from countdown_providers.met_office.main import MetOfficeProvider
 from countdown_providers.metalerts.main import MetAlertsProvider
+from countdown_providers.mta.main import MtaAlertsProvider, MtaSubwayProvider
+from countdown_providers.nws.main import NwsProvider
 from countdown_providers.runner import PACE_TTL_S, ProviderRunner
 from countdown_providers.tfl.main import TflProvider
 from countdown_providers.tfl_notices.main import (
@@ -44,7 +46,9 @@ from countdown_shared.store.location import StoredLocation
 from countdown_shared.store.met_office import StoredMetOfficeWarnings
 from countdown_shared.store.metalerts import StoredMetAlerts
 from countdown_shared.store.models import StopDepartures, StoredForecast
+from countdown_shared.store.mta import StoredMtaAlerts
 from countdown_shared.store.music import StoredPlayer, StoredTop
+from countdown_shared.store.nws import StoredNwsAlerts
 from countdown_shared.store.tfl_notices import (
     StoredLineStatus,
     StoredNetworkStatus,
@@ -85,10 +89,12 @@ def test_the_keys_that_cross_are_the_contracts():
         "tfl_stations",
         "tfl_roads",
         "met_office",
+        "nws",
     ):
         assert getattr(keys, name) is getattr(contract_keys, name)
     assert keys.BANK_HOLIDAYS == contract_keys.BANK_HOLIDAYS
     assert keys.TFL_NETWORK == contract_keys.TFL_NETWORK
+    assert keys.MTA_ALERTS == contract_keys.MTA_ALERTS
     assert (keys.SUB_CHANGED, keys.RENDER_JOBS, keys.RENDER_SCREENS) == (
         contract_keys.SUB_CHANGED,
         contract_keys.RENDER_JOBS,
@@ -178,7 +184,8 @@ def test_each_provider_reads_its_sources_subscription_set():
 
     for source in keys.SOURCES:
         wanted = asyncio.run(ProviderRunner(Reader(source), redis)._wanted())
-        assert wanted == set(example["sets"][keys.subscription(source)])
+        # A set nothing wants (v1:sub:mta, with no screen on an MTA stop) is no key at all, so it reads as empty.
+        assert wanted == set(example["sets"].get(keys.subscription(source), []))
     assert ProviderRunner(Reader(keys.TFL), redis).wakes_on == (example["channel"],)
 
 
@@ -262,6 +269,11 @@ BANK_HOLIDAYS = fixtures.load("bank_holidays.json")
 LOCATION = fixtures.load("location.json")
 FLOODS = fixtures.load("floods.json")
 METALERTS = fixtures.load("metalerts.json")
+MTA = MtaSubwayProvider(SESSION)
+STOPS = DEPARTURES["stops"] + fixtures.load("departures_mta.json")["stops"]
+LOCATIONS_EXAMPLES = LOCATION["locations"] + fixtures.load("location_us.json")["locations"]
+NWS = fixtures.load("nws.json")
+MTA_ALERTS = fixtures.load("mta_alerts.json")
 
 
 def assert_round_trips[M: BaseModel](model: type[M], value: dict) -> M:
@@ -271,11 +283,12 @@ def assert_round_trips[M: BaseModel](model: type[M], value: dict) -> M:
     return stored
 
 
-@pytest.mark.parametrize("stop", DEPARTURES["stops"], ids=[stop["key"] for stop in DEPARTURES["stops"]])
+@pytest.mark.parametrize("stop", STOPS, ids=[stop["key"] for stop in STOPS])
 def test_the_departures_providers_write_the_contracts_departures(stop):
     stored = assert_round_trips(StopDepartures, stop["value"])
 
-    provider = ENTUR if stored.stop_id.startswith("NSR:") else TFL
+    providers = {"NSR:": ENTUR, "MTA:": MTA}
+    provider = next((p for prefix, p in providers.items() if stored.stop_id.startswith(prefix)), TFL)
     assert provider.output_key(stored.stop_id) == stop["key"]
     assert provider.ttl_s == DEPARTURES["ttl_s"]
 
@@ -320,9 +333,7 @@ def test_the_bank_holidays_provider_writes_the_contracts_bank_holidays():
     assert provider.ttl_s == BANK_HOLIDAYS["ttl_s"]
 
 
-@pytest.mark.parametrize(
-    "example", LOCATION["locations"], ids=[example["postcode"] for example in LOCATION["locations"]]
-)
+@pytest.mark.parametrize("example", LOCATIONS_EXAMPLES, ids=[example["postcode"] for example in LOCATIONS_EXAMPLES])
 def test_the_locations_provider_writes_the_contracts_locations(example):
     stored = assert_round_trips(StoredLocation, example["value"])
     assert stored.found == (stored.location is not None)
@@ -361,3 +372,20 @@ def test_the_tfl_network_provider_writes_the_contracts_network():
     provider = TflNetworkStatusProvider(TflSource(SESSION))
     assert provider.output_key(provider.fixed_ids[0]) == example["key"]
     assert provider.ttl_s == example["ttl_s"]
+
+
+@pytest.mark.parametrize("example", NWS["places"], ids=[example["postcode"] for example in NWS["places"]])
+def test_the_nws_provider_writes_the_contracts_alerts(example):
+    assert_round_trips(StoredNwsAlerts, example["value"])
+
+    provider = NwsProvider(SESSION, LOCATIONS)
+    assert provider.output_key(example["postcode"]) == example["key"]
+    assert provider.ttl_s == NWS["ttl_s"]
+
+
+def test_the_mta_alerts_provider_writes_the_contracts_alerts():
+    assert_round_trips(StoredMtaAlerts, MTA_ALERTS["value"])
+
+    provider = MtaAlertsProvider(SESSION)
+    assert provider.output_key("MTA:127") == MTA_ALERTS["key"]
+    assert provider.ttl_s == MTA_ALERTS["ttl_s"]

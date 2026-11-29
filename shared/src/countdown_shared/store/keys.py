@@ -22,9 +22,11 @@ countdown_api.keys (its builders say what each holds, its TTL, and who writes an
   `tfl_stations`), TfL road disruptions and Met Office warnings by postcode (`tfl_roads`, `met_office`, by `place`),
   gov.uk's bank holidays (BANK_HOLIDAYS), every Tube line's status (TFL_NETWORK) and Entur's situations at a stop
   (`entur_situations`), and, for the notice board of a place, where its postcode is (`location`, by `place`), the
-  Environment Agency's flood warnings near a UK one (`floods`, by `place`) and MET Norway's weather warnings for all of
-  Norway (METALERTS, through `metalerts`), and a Norwegian household's bin collection days (`bins`, by its address
-  in `v1:sub:address`, ADDRESS). Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S, LOCATION_TTL_S,
+  Environment Agency's flood warnings near a UK one (`floods`, by `place`), MET Norway's weather warnings for all of
+  Norway (METALERTS, through `metalerts`) and the US National Weather Service's alerts at a US ZIP code (`nws`, by
+  `place`), and a Norwegian household's bin collection days (`bins`, by its address in `v1:sub:address`, ADDRESS);
+  and the MTA's subway service alerts, for the whole subway (MTA_ALERTS), its stations' departures going under
+  `departures` too. Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S, LOCATION_TTL_S,
   FLOODS_TTL_S, METALERTS_TTL_S...).
 - The weather panel's backgrounds (written by the background provider, read by countdown-server): a place's day of
   them by weather key (`background`) and each picture's own bytes by its SHA-256 (`background_image`, not JSON), for
@@ -60,6 +62,10 @@ from countdown_api.keys import (
     MET_OFFICE_TTL_S,
     METALERTS,
     METALERTS_TTL_S,
+    MTA,
+    MTA_ALERTS,
+    MTA_ALERTS_TTL_S,
+    NWS_TTL_S,
     PACE_TTL_S,
     PAIRING_TTL_S,
     PARCELS_TTL_S,
@@ -95,6 +101,7 @@ from countdown_api.keys import (
     frame,
     location,
     met_office,
+    nws,
     pace,
     pairing,
     parcels,
@@ -134,8 +141,12 @@ __all__ = [
     "METALERTS",
     "METALERTS_TTL_S",
     "MET_OFFICE_TTL_S",
+    "MTA",
+    "MTA_ALERTS",
+    "MTA_ALERTS_TTL_S",
     "NOTICE_SHORT_FAILED_TTL_S",
     "NOTICE_SHORT_TTL_S",
+    "NWS_TTL_S",
     "PACE_TTL_S",
     "PAIRING_TTL_S",
     "PARCELS_TTL_S",
@@ -174,6 +185,7 @@ __all__ = [
     "met_office",
     "metalerts",
     "notice_short",
+    "nws",
     "pace",
     "pairing",
     "parcels",

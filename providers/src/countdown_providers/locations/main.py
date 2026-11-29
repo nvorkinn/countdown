@@ -5,7 +5,8 @@ for the weather provider (WeatherPostcodesProvider, a second runner in the same 
 
 The one process that looks postcodes up: a UK postcode with postcodes.io (countdown_shared.notices.location's
 lookup_postcode), a Norwegian one (four digits, as the broker writes them) with Kartverket's address search
-(countdown_shared.notices.norway_feed's lookup_norwegian_postcode). Each is written as a StoredLocation (keys.location),
+(countdown_shared.notices.norway_feed's lookup_norwegian_postcode), a US ZIP code (five digits) with Zippopotam
+(countdown_shared.notices.us_feed's lookup_us_zip). Each is written as a StoredLocation (keys.location),
 which the notice board reads for what it shows about its place (the bank holidays' division, MetAlerts' area), so the
 render pool asks neither, and so do the Met Office, floods and TfL roads providers, for where to fetch their notices
 (reader.py), so each postcode is looked up once in all. A postcode neither knows is written too, as not found, so a
@@ -46,6 +47,7 @@ from countdown_shared.core.http_session import retrying_session
 from countdown_shared.core.log_format import configure_logging, error_reason
 from countdown_shared.notices.location import FULL_POSTCODE, OUTCODE, lookup_outcode, lookup_postcode
 from countdown_shared.notices.norway_feed import lookup_norwegian_postcode
+from countdown_shared.notices.us_feed import is_us_zip, lookup_us_zip
 from countdown_shared.store import keys
 from countdown_shared.store.location import StoredLocation, weather_postcode
 
@@ -65,7 +67,7 @@ LOOKUP_EVERY = timedelta(days=1)
 
 
 class LocationsProvider:
-    """Where the subscribed postcodes are, from postcodes.io and Kartverket (both keyless)."""
+    """Where the subscribed postcodes are, from postcodes.io, Kartverket and Zippopotam (all keyless)."""
 
     name = keys.POSTCODE
     # A week: a provider that's down for days doesn't unplace any board, and a postcode no screen has any more is gone
@@ -78,7 +80,10 @@ class LocationsProvider:
     announces = keys.LOCATION_CHANGED
 
     def __init__(self, session: requests.Session, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
-        """Ask postcodes.io and Kartverket through `session`; `now` stamps fetched_at (a parameter for the tests)."""
+        """Ask postcodes.io, Kartverket and Zippopotam through `session`.
+
+        `now` stamps fetched_at (a parameter for the tests).
+        """
         self.session = session
         self.now = now
         # Postcode -> what was last looked up for it. Only grows (a hundred bytes or so each), like the other place
@@ -133,7 +138,9 @@ class LocationsProvider:
             location = last.model_copy(update={"fetched_at": now})
         else:
             if place is None:
-                logger.warning("A subscribed postcode isn't one postcodes.io or Kartverket knows; stored as not found")
+                logger.warning(
+                    "A subscribed postcode isn't one postcodes.io, Kartverket or Zippopotam knows; stored as not found"
+                )
             location = StoredLocation(fetched_at=now, postcode=postcode, found=place is not None, location=place)
         self.locations[postcode] = location
         return location
@@ -142,11 +149,13 @@ class LocationsProvider:
         """Ask the postcode's country's service where it is; None if it doesn't know it. Raises if it can't be asked."""
         if NORWEGIAN_POSTCODE.fullmatch(postcode):
             return lookup_norwegian_postcode(self.session, postcode)
+        if is_us_zip(postcode):
+            return lookup_us_zip(self.session, postcode)
         if FULL_POSTCODE.fullmatch(postcode):
             return lookup_postcode(self.session, postcode)
         if OUTCODE.fullmatch(postcode):  # a district: only a weather key's (the broker's postcodes are whole ones)
             return lookup_outcode(self.session, postcode)
-        return None  # no shape postcodes.io or Kartverket know, so nobody could place it
+        return None  # no shape postcodes.io, Kartverket or Zippopotam know, so nobody could place it
 
 
 class WeatherPostcodesProvider:
@@ -192,7 +201,7 @@ class WeatherPostcodesProvider:
 
 
 def main() -> None:
-    """Run the `countdown-provider-locations` console script. postcodes.io and Kartverket are keyless."""
+    """Run the `countdown-provider-locations` console script. postcodes.io, Kartverket and Zippopotam are keyless."""
     configure_logging()
     # countdown_shared's retrying session: retries connection errors and 502/503/504 with backoff.
     session = retrying_session()

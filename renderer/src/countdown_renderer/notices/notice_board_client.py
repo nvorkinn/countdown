@@ -71,9 +71,11 @@ class NoticeBoardClient(AbstractClient[NoticeBoardSettings]):
         super().__init__(device_id, config)
         self.postcode = config.postcode
         self.norwegian = config.country == "NO"
+        # A US ZIP code's board has no notices about its place on e-paper: the UK's sources say nothing true about it.
+        self.american = config.country == "US"
         self.address = config.address
         self.sources: list[NoticeSource] = [ClockChangeSource(self.session)]
-        if not config.postcode:
+        if not config.postcode and not self.american:
             self.sources.append(self._default_holidays())
         if config.parcels:
             self.sources.append(StoredParcelsSource(device_id))
@@ -133,28 +135,38 @@ class NoticeBoardClient(AbstractClient[NoticeBoardSettings]):
             return
         location = stored.location
         if location is None:
-            country = "Norwegian" if self.norwegian else "UK"
+            country = "Norwegian" if self.norwegian else "US" if self.american else "UK"
             logger.warning("The configured postcode isn't a known %s postcode; no local notices", country)
             self.postcode = None  # it doesn't exist: nothing more to read about it
             self.unknown_postcode = True
-            self.sources.append(self._default_holidays())
+            if not self.american:
+                self.sources.append(self._default_holidays())
             return
         self.location = location
-        if self.norwegian:
-            self.sources += [NorwegianHolidaySource(self.session), StoredMetAlertsSource(self.session, location)]
-            if self.address:
-                self.sources.append(StoredBinCollectionSource(self.session, self.address))
-        else:
-            self.sources += [
-                StoredBankHolidaySource(location.country),
-                StoredMetOfficeWarningsSource(self.session, location, self.postcode),
-                StoredFloodWarningsSource(self.session, self.postcode),
-                StoredTflRoadSource(self.session, self.postcode),
-            ]
+        self.sources += self._place_sources(location, self.postcode)
         # Otherwise a quiet board gives no sign the postcode was placed. Nothing about where: not its area, region or
         # bank holidays' division either, as each says roughly where the board, and someone's home, is. Debug, not
         # info: the board is built afresh for every render, and a frame gets no log line of its own.
         logger.debug("Notice board: found the postcode's location; reading its local notices")
+
+    def _place_sources(self, location: Postcode, postcode: str) -> list[NoticeSource]:
+        """Return the sources about the placed postcode's place, by its country."""
+        if self.american:
+            return []  # no e-paper notices about a US place (yet): not the UK's bank holidays, weather, floods or roads
+        if self.norwegian:
+            sources: list[NoticeSource] = [
+                NorwegianHolidaySource(self.session),
+                StoredMetAlertsSource(self.session, location),
+            ]
+            if self.address:
+                sources.append(StoredBinCollectionSource(self.session, self.address))
+            return sources
+        return [
+            StoredBankHolidaySource(location.country),
+            StoredMetOfficeWarningsSource(self.session, location, postcode),
+            StoredFloodWarningsSource(self.session, postcode),
+            StoredTflRoadSource(self.session, postcode),
+        ]
 
     def _read(
         self, sources: list[NoticeSource], now: datetime

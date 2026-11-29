@@ -59,7 +59,12 @@ def test_the_stored_config_is_a_config_the_contract_allows():
     # No key of any kind: the weather provider calls Open-Meteo, which needs none, and TfL's providers have their own.
     assert "api_key" not in config.weather.model_dump()
     assert config.weather.key == "london-gb-2643743"
-    assert [stop.id for stop in config.arrivals.stops] == ["490000077E", "940GZZLUOVL", "NSR:StopPlace:58381"]
+    assert [stop.id for stop in config.arrivals.stops] == [
+        "490000077E",
+        "940GZZLUOVL",
+        "NSR:StopPlace:58381",
+        "MTA:127",
+    ]
 
 
 # --- reading it ---------------------------------------------------------------------------------------------------

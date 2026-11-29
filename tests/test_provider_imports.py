@@ -15,6 +15,8 @@ PROVIDERS = [
     "locations",
     "met_office",
     "metalerts",
+    "mta",
+    "nws",
     "tfl",
     "tfl_notices",
     "weather",

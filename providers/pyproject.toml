@@ -5,6 +5,8 @@ requires-python = ">=3.14"
 dependencies = [
     "countdown-api",
     "countdown-shared",
+    # The MTA's subway feeds are GTFS-realtime protobufs (mta/main.py).
+    "gtfs-realtime-bindings",
     "pydantic",
     "redis",
 ]
@@ -19,6 +21,8 @@ countdown-provider-floods = "countdown_providers.floods.main:main"
 countdown-provider-locations = "countdown_providers.locations.main:main"
 countdown-provider-met-office = "countdown_providers.met_office.main:main"
 countdown-provider-metalerts = "countdown_providers.metalerts.main:main"
+countdown-provider-mta = "countdown_providers.mta.main:main"
+countdown-provider-nws = "countdown_providers.nws.main:main"
 countdown-provider-tfl = "countdown_providers.tfl.main:main"
 countdown-provider-tfl-notices = "countdown_providers.tfl_notices.main:main"
 countdown-provider-weather = "countdown_providers.weather.main:main"

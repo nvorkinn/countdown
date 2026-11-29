@@ -71,6 +71,19 @@ def test_construction_reads_nothing_and_reads_both_sources_from_the_store(store)
     assert client.sources["tfl"].client is store
 
 
+def test_an_mta_stop_is_left_out_as_one_this_renderer_doesnt_draw(store, caplog):
+    """The MTA's departures are for the touchscreens: an e-paper screen draws its other stops and logs the MTA's."""
+    stops = (DepartureStop(source="mta", id="MTA:127"), DepartureStop(source="tfl", id="940GZZLUKNG"))
+    client = DeparturesClient(TEST_DEVICE_ID, DeparturesSettings(stops))
+
+    with caplog.at_level("WARNING", logger="countdown_renderer.departures.departures_client"):
+        asyncio.run(client.initialise())
+
+    assert "mta" not in client.sources
+    assert [stop.id for stop in client.stops] == ["940GZZLUKNG"]
+    assert caplog.messages == ["Stop MTA:127 is from 'mta', which this renderer doesn't know"]
+
+
 def test_without_a_store_it_cant_be_built_and_says_why(monkeypatch):
     """The registry turns that into a FailedClient, so the area shows its error state rather than vanishing."""
     monkeypatch.setattr(reader, "store", lambda: None)

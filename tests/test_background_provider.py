@@ -317,8 +317,9 @@ def test_the_prompt_has_the_places_warnings(store):
     assert "yellow warning of ice" in model.calls[0][0]
 
 
-def test_a_place_outside_britain_reads_no_british_warnings(store):
-    store.sync.set(keys.background_place(KEY), json.dumps(PLACE | {"country": "NO"}))
+@pytest.mark.parametrize("country", ["NO", "US"])
+def test_a_place_outside_britain_reads_no_british_warnings(store, country):
+    store.sync.set(keys.background_place(KEY), json.dumps(PLACE | {"country": country}))
     store.sync.set(
         keys.met_office("SE17 3LL"),
         json.dumps(
