@@ -36,6 +36,8 @@ Each has a console script `countdown-provider-<name>` and a compose service `<na
 | `met-office` | `v1:sub:postcode`, `v1:location:*` | `v1:notices:met-office:<place>` (30 min) | 5 min |
 | `floods` | `v1:sub:postcode`, `v1:location:*` | `v1:notices:floods:<place>` (30 min) | 5 min |
 | `metalerts` | `v1:sub:postcode` | `v1:notices:metalerts` (30 min) | 5 min |
+| `mta` | `v1:sub:mta` | `v1:departures:MTA:<station>` (2 min), and `v1:notices:mta-alerts` (10 min) | 30 s, 2 min |
+| `nws` | `v1:sub:postcode`, `v1:location:*` | `v1:notices:nws:<zip>` (30 min) | 5 min |
 | `bins` | `v1:sub:address` | `v1:bins:<sha1 of the address>` (36 h) | 12 h |
 | `bank-holidays` | nothing (`fixed_ids`) | `v1:notices:bank-holidays` (7 days) | 6 h |
 | `locations` | `v1:sub:postcode`, `v1:sub:weather` | `v1:location:<place>` (7 days) | 5 min |
@@ -67,6 +69,14 @@ makes the notices when it draws, in the screen's language:
   UK postcode in it. Floods fetches the Environment Agency's list once and gives each UK postcode the warnings for flood
   areas within 5 km. MetAlerts is one key for all of Norway, fetched only while a Norwegian (four-digit) postcode is
   subscribed, with `If-Modified-Since` and MET's required `User-Agent`.
+- **New York.** The `mta` process runs two providers. Departures: NYC Transit's eight GTFS-realtime feeds, each fetched
+  once a cycle and shared by its batches, give each `MTA:<GTFS parent station>` both its platforms' trains, labelled
+  with the direction's name from the MTA's station list (data.ny.gov), each line its GTFS route id; the stations' and
+  destinations' names come from the static GTFS, loaded at start and daily. A feed that fails leaves out only the
+  stations its lines serve. Alerts: the subway's service alerts, one key for the whole subway, while any station is
+  subscribed. `nws` gives each US ZIP code (five digits) in `v1:sub:postcode` the National Weather Service's alerts at
+  its place, with a generic User-Agent. All keyless. An e-paper screen draws no MTA stops and no US notices: those are
+  the touchscreens'.
 - **Bins.** Each Norwegian household's collection days, from Binable (`BINABLE_API_KEY`; its anonymous limit is a
   handful of requests), asked one address at a time twice a day. 400/404 is stored as not found; after a 429 the rest
   of the batch keeps what was stored. Addresses are hashed in their keys and never logged.
@@ -78,7 +88,8 @@ makes the notices when it draws, in the screen's language:
   (`v1:background-place:<key>`). OpenAI's image model makes them (`OPENAI_API_KEY`; `countdown_shared/openai`); without
   a key, or when it fails, the picture is a curated one from the package (`background/fallbacks`), tried again after
   half an hour. The pictures' bytes are written by the provider itself, the day's list by the runner after.
-- **Locations.** The one process that looks postcodes up (postcodes.io for UK, Kartverket for Norway), so every other
+- **Locations.** The one process that looks postcodes up (postcodes.io for UK, Kartverket for Norway, Zippopotam for a
+  US ZIP code), so every other
   reader places a postcode only from the store, via `locations/reader.py`'s `LocationReader`. Each postcode is looked up
   once a day and a new one at once; one neither service knows is written as not found. A place that is new or has moved
   is announced on `v1:location:changed`, which wakes the providers that read it (`wakes_on`) so their notices follow

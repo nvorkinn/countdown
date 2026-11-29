@@ -71,9 +71,11 @@ class NoticeBoardClient(AbstractClient[NoticeBoardSettings]):
         super().__init__(device_id, config)
         self.postcode = config.postcode
         self.norwegian = config.country == "NO"
+        # A US ZIP code's board has no notices about its place on e-paper: the UK's sources say nothing true about it.
+        self.american = config.country == "US"
         self.address = config.address
         self.sources: list[NoticeSource] = [ClockChangeSource(self.session)]
-        if not config.postcode:
+        if not config.postcode and not self.american:
             self.sources.append(self._default_holidays())
         if config.parcels:
             self.sources.append(StoredParcelsSource(device_id))
@@ -133,14 +135,17 @@ class NoticeBoardClient(AbstractClient[NoticeBoardSettings]):
             return
         location = stored.location
         if location is None:
-            country = "Norwegian" if self.norwegian else "UK"
+            country = "Norwegian" if self.norwegian else "US" if self.american else "UK"
             logger.warning("The configured postcode isn't a known %s postcode; no local notices", country)
             self.postcode = None  # it doesn't exist: nothing more to read about it
             self.unknown_postcode = True
-            self.sources.append(self._default_holidays())
+            if not self.american:
+                self.sources.append(self._default_holidays())
             return
         self.location = location
-        if self.norwegian:
+        if self.american:
+            pass  # no e-paper notices about a US place (yet): not the UK's bank holidays, weather, floods or roads
+        elif self.norwegian:
             self.sources += [NorwegianHolidaySource(self.session), StoredMetAlertsSource(self.session, location)]
             if self.address:
                 self.sources.append(StoredBinCollectionSource(self.session, self.address))

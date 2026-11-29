@@ -33,6 +33,7 @@ from countdown_shared.core.http_session import retrying_session
 from countdown_shared.notices import location as location_module
 from countdown_shared.notices.location import POSTCODES_URL
 from countdown_shared.notices.norway_feed import ADDRESSES_URL
+from countdown_shared.notices.us_feed import ZIPPOPOTAM_URL
 from countdown_shared.store import keys, reader
 from countdown_shared.store.bank_holidays import StoredBankHolidays
 from countdown_shared.store.floods import StoredFloods
@@ -247,14 +248,62 @@ def test_a_postcode_not_found_is_asked_about_again_a_day_later_and_placed_once_i
     clock.now = FETCHED_AT + LOOKUP_EVERY
     assert fetch(provider, ["SE17 3LL"])["SE17 3LL"].found
 
-    assert caplog.messages == ["A subscribed postcode isn't one postcodes.io or Kartverket knows; stored as not found"]
+    assert caplog.messages == [
+        "A subscribed postcode isn't one postcodes.io, Kartverket or Zippopotam knows; stored as not found"
+    ]
 
 
-def test_something_neither_a_uk_nor_a_norwegian_postcode_is_stored_as_not_found_without_asking(api, clock):
-    results = fetch(make_provider(clock), ["SE17 3", "12345", "Oslo"])
+def test_something_neither_a_uk_a_norwegian_nor_a_us_postcode_is_stored_as_not_found_without_asking(api, clock):
+    results = fetch(make_provider(clock), ["SE17 3", "123456", "123", "Oslo"])
 
-    assert [stored.found for stored in results.values()] == [False, False, False]
+    assert [stored.found for stored in results.values()] == [False, False, False, False]
     assert len(api.calls) == 0
+
+
+# Zippopotam's answer for a ZIP code in Manhattan, trimmed to what the lookup reads and a field it doesn't.
+CHELSEA = {
+    "post code": "10001",
+    "country": "United States",
+    "country abbreviation": "US",
+    "places": [
+        {
+            "place name": "New York City",
+            "longitude": "-73.9967",
+            "state": "New York",
+            "state abbreviation": "NY",
+            "latitude": "40.7484",
+        }
+    ],
+}
+
+
+def test_a_us_zip_code_is_placed_by_zippopotam_in_the_united_states(api, clock):
+    api.add(responses.GET, f"{ZIPPOPOTAM_URL}/10001", json=CHELSEA)
+
+    stored = fetch(make_provider(clock), ["10001"])["10001"]
+
+    assert stored.found
+    # No district: Zippopotam doesn't say the county, and a US ZIP code has no English region.
+    assert stored.location == Postcode(postcode="10001", latitude=40.7484, longitude=-73.9967, country="United States")
+    [call] = api.calls
+    assert call.request.url == f"{ZIPPOPOTAM_URL}/10001"
+
+
+def test_a_zip_code_zippopotam_doesnt_know_is_stored_as_not_found(api, clock):
+    api.add(responses.GET, f"{ZIPPOPOTAM_URL}/00000", status=404, json={})
+
+    stored = fetch(make_provider(clock), ["00000"])["00000"]
+
+    assert (stored.found, stored.location) == (False, None)
+
+
+def test_zippopotam_failing_leaves_a_zip_code_out_until_it_answers(api, clock, caplog):
+    api.add(responses.GET, f"{ZIPPOPOTAM_URL}/10001", status=500)
+
+    with caplog.at_level("WARNING", logger="countdown_providers.locations.main"):
+        assert fetch(make_provider(clock), ["10001"]) == {}
+
+    assert caplog.messages == ["Couldn't look up a postcode: HTTPError 500"]
 
 
 def test_the_runner_writes_each_postcodes_location_under_its_place_for_days(api, clock):

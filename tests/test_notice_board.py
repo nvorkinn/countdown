@@ -271,8 +271,8 @@ def clock(monkeypatch):
     return Clock
 
 
-def board_settings(postcode: str | None = None) -> NoticeBoardSettings:
-    return NoticeBoardSettings(postcode=postcode)
+def board_settings(postcode: str | None = None, country: str | None = None) -> NoticeBoardSettings:
+    return NoticeBoardSettings(postcode=postcode, country=country)
 
 
 def board_with(*sources: NoticeSource) -> NoticeBoardClient:
@@ -449,6 +449,34 @@ def test_board_adds_local_sources_once_the_store_says_where_the_postcode_is(stor
     ]
     # The floods are read from the store, under the postcode's place.
     assert client.sources[3].key == "v1:notices:floods:SE173LL"
+
+
+MANHATTAN = Postcode(
+    postcode="10001", latitude=40.7484, longitude=-73.9967, country="United States", admin_district="New York City"
+)
+
+
+def test_a_us_board_gets_none_of_the_uks_notices_about_its_place(store, clock):
+    put_location(store, "10001", MANHATTAN)
+    client = NoticeBoardClient(TEST_DEVICE_ID, board_settings(postcode="10001", country="US"))
+
+    client._ensure_location(NOW)
+
+    assert client.location == MANHATTAN
+    # Not England's bank holidays, the Met Office's warnings, the EA's floods or TfL's roads.
+    assert [type(s) for s in client.sources] == [ClockChangeSource]
+
+
+def test_a_us_board_with_an_unknown_zip_code_gets_no_uk_bank_holidays(store, clock, caplog):
+    put_location(store, "00000", None)
+    client = NoticeBoardClient(TEST_DEVICE_ID, board_settings(postcode="00000", country="US"))
+
+    with caplog.at_level("WARNING", logger="countdown_renderer.notices.notice_board_client"):
+        client._ensure_location(NOW)
+
+    assert client.unknown_postcode
+    assert [type(s) for s in client.sources] == [ClockChangeSource]
+    assert caplog.messages == ["The configured postcode isn't a known US postcode; no local notices"]
 
 
 def test_board_reads_the_location_under_its_postcodes_place_however_its_written(store, clock):
