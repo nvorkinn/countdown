@@ -234,7 +234,7 @@ jobs:
     name: deploy (dev)
     needs: publish-image
     uses: ./.github/workflows/deploy.yml
-    # The deploy job asks for id-token: write, to join the tailnet with GitHub's OIDC token, so its caller grants it too.
+    # The deploy job asks for id-token: write, to log in to OpenBao and join the tailnet with GitHub's OIDC token, so its caller grants it too.
     permissions:
       contents: read
       id-token: write

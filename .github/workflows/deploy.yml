@@ -8,7 +8,8 @@ on:
     inputs:
       environment:
         description: The GitHub environment holding this host's secrets (DEPLOY_HOST and the rest) and settings, e.g.
-          dev. It has no reviewers of its own; an approval, where one is wanted, is the caller's.
+          dev. It has no reviewers of its own; an approval, where one is wanted, is the caller's. Its name is also the
+          OpenBao role's (countdown-<environment>).
         type: string
         required: true
       tag:
@@ -26,7 +27,7 @@ jobs:
     environment: ${{ inputs.environment }}
     permissions:
       contents: read
-      id-token: write # Tailscale's federated identity, below
+      id-token: write # GitHub's OIDC token: OpenBao's login and Tailscale's federated identity, below
     # One deploy at a time per host, whichever workflow asked for it.
     concurrency:
       group: deploy-${{ inputs.environment }}
@@ -68,17 +69,16 @@ jobs:
           # dial-stdio` for every container it starts or waits on, and that burst of logins can exceed the host's
           # sshd MaxStartups, which resets the excess (v1.28.0's deploy failed that way, with every container up).
           printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  ControlMaster auto\n  ControlPath ~/.ssh/cm-%%C\n  ControlPersist 10m\n  ServerAliveInterval 15\n' > ~/.ssh/config
-      # The shared action: renderer/deploy/secrets-map.json (the release's) says what this environment needs, and the items
-      # are in its collection. Only the four bootstrap values (the host's and the bot's API key) live in GitHub.
-      - name: Fetch the secrets from Vaultwarden
-        uses: nvorkinn/.github/actions/vaultwarden-secrets@36671e8c351a021b15a154413aa0af9d49ec56a9 # main
+      # The shared action: renderer/deploy/secrets-map.json (the release's) says what this environment needs and where
+      # each value is in OpenBao. It logs in with the job's OIDC token as the environment's role, which is bound to this
+      # repository and the job's environment (cloud-stack's openbao/roles.json), so dev's role can't read production's
+      # paths. Only the host's values live in GitHub.
+      - name: Fetch the secrets from OpenBao
+        uses: nvorkinn/.github/actions/openbao-secrets@ecee86dd12d03508f11284fde0ec2f5402551328 # v1.5.0
         with:
           map: renderer/deploy/secrets-map.json
           target: ${{ inputs.environment }}
-          collection: countdown/${{ inputs.environment }}
-          bw-clientid: ${{ secrets.BW_CLIENTID }}
-          bw-clientsecret: ${{ secrets.BW_CLIENTSECRET }}
-          bw-password: ${{ secrets.BW_PASSWORD }}
+          role: countdown-${{ inputs.environment }}
       - name: Deploy the renderers
         env:
           # What the pairing screen tells people to visit. The environment's variables (Settings > Environments); unset
