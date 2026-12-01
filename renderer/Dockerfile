@@ -6,9 +6,10 @@ FROM python:3.14-slim
 LABEL org.opencontainers.image.source="https://github.com/nvorkinn/countdown"
 LABEL org.opencontainers.image.description="countdown render pool: the workers and the ticker"
 
-# fribidi turns on Pillow's Raqm text layout, which the snapshot tests render with.
+# fribidi turns on Pillow's Raqm text layout, which the snapshot tests render with. libzstd1 is already in the base
+# image: naming it takes Debian's security update when the base image still ships an older build.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfribidi0 \
+    && apt-get install -y --no-install-recommends libfribidi0 libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Third-party packages first, pinned and hashed from uv.lock (dev/build_dist.sh), in a layer of their own: the
@@ -20,9 +21,12 @@ RUN --mount=type=bind,source=dist/requirements-renderer.txt,target=/tmp/requirem
 # Our packages only ever come from these wheels, never an index: anyone could publish a package there under one of
 # their names. That includes countdown-api, which isn't on PyPI at all. --no-index also fails the build if the
 # requirements above left a dependency out.
+# pip goes once the last package is in: nothing runs it after the build, and its own vendored packages (msgpack,
+# urllib3, setuptools' pkg_resources) are what the image scan flags otherwise, behind each base-image refresh.
 COPY dist/countdown_renderer-*.whl dist/countdown_shared-*.whl dist/countdown_api-*.whl /tmp/wheels/
 RUN pip install --no-cache-dir --root-user-action=ignore --disable-pip-version-check --no-index /tmp/wheels/*.whl \
-    && rm -rf /tmp/wheels
+    && rm -rf /tmp/wheels \
+    && python -m pip uninstall -y --root-user-action=ignore pip
 
 # Downloaded on first use otherwise, again every time a container is recreated.
 RUN python -c "from countdown_renderer.utils.utils import google_symbols; google_symbols()"

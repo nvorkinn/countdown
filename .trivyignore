@@ -1,22 +1,10 @@
 # Findings the "Scan image" steps of tests.yml's `renderer-image` and `providers-image` jobs accept. Those steps already
-# skip vulnerabilities with no fix yet (ignore-unfixed), so everything here HAS a fix, just not one we can apply: it
-# ships in the upstream image we build FROM. Every entry carries `exp:`: past that date the finding fails CI again, so
-# it gets re-checked rather than forgotten. Prefer merging a newer python:3.14-slim (the Dockerfiles' tag floats, so a
-# rebuild picks it up) and deleting the entry over extending the date.
-
-# python:3.14-slim (both images): pip's own bundled copies of msgpack, setuptools and urllib3 in the base image's pip.
-# They are not the application's packages (those are pinned in uv.lock and install into site-packages: urllib3 2.8.0
-# there). pip runs only while the image is built, from locked, hashed requirements; the containers' entrypoints are
-# the countdown-* console scripts and never run it. Goes away with the next python:3.14-slim that ships a newer pip.
-# Note an ID here hides it for the application's copy too: if one of these ever shows up in uv.lock, fix it there.
-GHSA-6v7p-g79w-8964 exp:2026-12-01
-CVE-2025-47273 exp:2026-12-01
-CVE-2026-97687 exp:2026-12-01
-CVE-2026-97689 exp:2026-12-01
-CVE-2026-114613 exp:2026-12-01
-
-# python:3.14-slim (both images): Debian's libzstd1 1.5.7+dfsg-1 (information disclosure through an uninitialized
-# buffer). Debian has 1.5.7+dfsg-1+deb13u1, which the upstream base image does not ship yet. It is in the image for
-# dpkg, apt, OpenSSL and Python's compression.zstd module; nothing here imports that module or otherwise reads or
-# writes zstd (no zstd package in uv.lock either). Goes away with the next python:3.14-slim that ships the fixed zstd.
-CVE-2026-124851 exp:2026-12-01
+# skip vulnerabilities with no fix yet (ignore-unfixed), so anything here HAS a fix, just not one we can apply. Every
+# entry carries `exp:`: past that date the finding fails CI again, so it gets re-checked rather than forgotten. Prefer a
+# real fix in the Dockerfiles over an entry here, and deleting an entry over extending its date.
+#
+# Fixed at the source rather than accepted here: both images uninstall pip once their packages are in (pip's own
+# vendored msgpack, setuptools and urllib3 were flagged), and take Debian's security updates to base-image packages
+# that lag behind (libzstd1) through apt.
+#
+# Nothing is accepted at the moment.
