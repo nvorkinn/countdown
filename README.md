@@ -170,8 +170,8 @@ Settings > Environments:
 
 | Environment | Reviewers | Deployment branches and tags | Secrets | Variables |
 | --- | --- | --- | --- | --- |
-| `dev` | none | any (releases run from `v*` tags) | `DEPLOY_HOST`, `DEPLOY_USER`, `ORACLE_SSH_TOKEN`, `DEPLOY_SSH_KNOWN_HOSTS`, `BW_CLIENTID`, `BW_CLIENTSECRET`, `BW_PASSWORD` | `COUNTDOWN_APP_HOST`, `COUNTDOWN_SITE_NAME` |
-| `prod` | none (the approval is `approve-prod`'s) | `main` and `v*` tags only | the same six, for the production host | the same three, for production |
+| `dev` | none | any (releases run from `v*` tags) | `DEPLOY_HOST`, `DEPLOY_USER`, `ORACLE_SSH_TOKEN`, `DEPLOY_SSH_KNOWN_HOSTS` | `COUNTDOWN_APP_HOST`, `COUNTDOWN_SITE_NAME` |
+| `prod` | none (the approval is `approve-prod`'s) | `main` and `v*` tags only | the same four, for the production host | the same three, for production |
 | `approve-prod` | required reviewers (you) | `main` | none | none |
 
 - dev also has the variables `TAILSCALE_CLIENT_ID` and `TAILSCALE_AUDIENCE` (a Tailscale federated identity for GitHub
@@ -179,13 +179,15 @@ Settings > Environments:
   joins the tailnet first when the client id variable is non-empty; production has neither, so it connects directly. The tailnet's
   ACL must let `tag:ci` reach the host on port 22. `ORACLE_SSH_TOKEN` keeps its name from when dev ran on Oracle.
 - `DEPLOY_*` and `ORACLE_SSH_TOKEN` are the host's, as for countdown-server; `DEPLOY_SSH_KNOWN_HOSTS` holds its host key.
-- `REDIS_PASSWORD`, `TFL_APP_KEY` and `OPENAI_API_KEY` (the background provider's) are not GitHub secrets: `renderer/deploy/secrets-map.json` lists them, and the deploy
-  reads them from Vaultwarden with the shared action `nvorkinn/.github/actions/vaultwarden-secrets` (the same one
-  countdown-server uses), from items of those names (the value is the login password) in the collection
-  `countdown/<environment>`. `BW_CLIENTID`, `BW_CLIENTSECRET` and `BW_PASSWORD` are the API key and master
-  password of an account that can read only that environment's collections. `REDIS_PASSWORD` is the same item as
-  countdown-server's: it is in both projects' collections. A missing or empty item fails the deploy rather than start
-  anything unauthenticated.
+- `REDIS_PASSWORD`, `TFL_APP_KEY`, `OPENAI_API_KEY` (the background provider's) and `BINABLE_API_KEY` (the bins
+  provider's) are not GitHub secrets: they are in [OpenBao](https://openbao.vorkinn.org), and
+  `renderer/deploy/secrets-map.json` says which `<path>#<key>` under `secret/` fills each. The deploy reads them with
+  the shared action `nvorkinn/.github/actions/openbao-secrets` (the same one countdown-server uses), which logs in with
+  the job's GitHub OIDC token as the role `countdown-dev` or `countdown-prod`. Each role is bound to this repository and
+  its GitHub environment and reads only its own paths (cloud-stack's `openbao/mapping.tsv` and `openbao/roles.json`), so
+  no GitHub secret is involved: the job only needs `id-token: write`. `REDIS_PASSWORD` is the same value as
+  countdown-server's (`countdown/<environment>/redis`, which both projects' roles read). A missing path or key fails the
+  deploy rather than start anything unauthenticated.
 - `COUNTDOWN_APP_HOST` and `COUNTDOWN_SITE_NAME` are what the pairing screen shows and its QR code opens: the
   environment's settings site host (for example `app.dev.example.org`) and website name. Leave them unset for
   `app.countdown.run` and `countdown.run`.
