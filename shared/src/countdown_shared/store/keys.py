@@ -26,8 +26,8 @@ countdown_api.keys (its builders say what each holds, its TTL, and who writes an
   Norway (METALERTS, through `metalerts`) and the US National Weather Service's alerts at a US ZIP code (`nws`, by
   `place`), and a Norwegian household's bin collection days (`bins`, by its address in `v1:sub:address`, ADDRESS);
   and the MTA's subway service alerts, for the whole subway (MTA_ALERTS), its stations' departures going under
-  `departures` too. Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S, LOCATION_TTL_S,
-  FLOODS_TTL_S, METALERTS_TTL_S...).
+  `departures` too, as LA Metro's (LAMETRO) do. Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S,
+  LOCATION_TTL_S, FLOODS_TTL_S, METALERTS_TTL_S...).
 - The weather panel's backgrounds (written by the background provider, read by countdown-server): a place's day of
   them by weather key (`background`) and each picture's own bytes by its SHA-256 (`background_image`, not JSON), for
   the places in `v1:sub:background` (BACKGROUND), each with what the broker says of it beside it (`background_place`).
@@ -58,6 +58,7 @@ from countdown_api.keys import (
     FLOODS_TTL_S,
     FRAME_TTL_S,
     GLOW,
+    LAMETRO,
     LOCATION_TTL_S,
     MET_OFFICE_TTL_S,
     METALERTS,
@@ -136,6 +137,7 @@ __all__ = [
     "FLOODS_TTL_S",
     "FRAME_TTL_S",
     "GLOW",
+    "LAMETRO",
     "LOCATION_CHANGED",
     "LOCATION_TTL_S",
     "METALERTS",

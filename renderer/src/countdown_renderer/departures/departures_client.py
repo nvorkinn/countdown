@@ -82,8 +82,8 @@ class DeparturesClient(AbstractClient[DeparturesSettings]):
         # Departures come from the store (the TfL and Entur providers fetch them once for every screen); raises
         # without one. So do TfL's and Entur's disruption notices.
         store = reader.require_store()
-        # Not the MTA's (`mta`): its departures are for the touchscreens alone, so an e-paper screen leaves its MTA
-        # stops out (init_stops logs each) and draws the rest.
+        # Not the MTA's (`mta`) nor LA Metro's (`lametro`): their departures are for the touchscreens alone, so an
+        # e-paper screen leaves their stops out (init_stops logs each) and draws the rest.
         self.sources: dict[str, StopSource[Any]] = {"tfl": StoredTflSource(store), "entur": StoredEnturSource(store)}
         self._notice_sources = self._build_notice_sources(config)
         self.stops: list[ResolvedStop] = []

@@ -37,6 +37,7 @@ Each has a console script `countdown-provider-<name>` and a compose service `<na
 | `floods` | `v1:sub:postcode`, `v1:location:*` | `v1:notices:floods:<place>` (30 min) | 5 min |
 | `metalerts` | `v1:sub:postcode` | `v1:notices:metalerts` (30 min) | 5 min |
 | `mta` | `v1:sub:mta` | `v1:departures:MTA:<station>` (2 min), and `v1:notices:mta-alerts` (10 min) | 30 s, 2 min |
+| `lametro` | `v1:sub:lametro` | `v1:departures:LAMETRO:<rail\|bus>:<stop>` (2 min) | 30 s |
 | `nws` | `v1:sub:postcode`, `v1:location:*` | `v1:notices:nws:<zip>` (30 min) | 5 min |
 | `bins` | `v1:sub:address` | `v1:bins:<sha1 of the address>` (36 h) | 12 h |
 | `bank-holidays` | nothing (`fixed_ids`) | `v1:notices:bank-holidays` (7 days) | 6 h |
@@ -77,6 +78,18 @@ makes the notices when it draws, in the screen's language:
   subscribed. `nws` gives each US ZIP code (five digits) in `v1:sub:postcode` the National Weather Service's alerts at
   its place, with a generic User-Agent. All keyless. An e-paper screen draws no MTA stops and no US notices: those are
   the touchscreens'.
+- **Los Angeles.** `lametro` gives each LA Metro stop its departures from Swiftly's GTFS-realtime TripUpdates
+  (`https://api.goswift.ly/real-time/<agency>/gtfs-rt-trip-updates`, agencies `lametro-rail` and `lametro`, the key
+  `SWIFTLY_API_KEY` as the `Authorization` header). A stop id names its feed, as rail and bus stop ids overlap:
+  `LAMETRO:rail:<GTFS parent station>` is the station's trains both ways from all its platforms, `LAMETRO:bus:<stop_id>`
+  one side of the street. Each feed is fetched once a cycle, and only while one of its stops is subscribed; one that
+  fails leaves out only its own stops. Lines are the rail letters (route 801 is A, 802 B, 803 C, 804 E, 805 D, 807 K) or
+  the bus routes' short names, destinations the trips' last stops (a bus trip's sign, `destination_code`, as many end
+  at a layover), from Metro's static GTFS (rail and bus zips on GitLab), loaded when first needed and daily, the last
+  good copy kept if a download fails; the bus zip's 300 MB of stop times are streamed, keeping only each trip's last
+  stop. Without a key it logs a warning and writes nothing. Metro's
+  [terms](https://developer.metro.net/terms-conditions/) ask that Metro be credited as the source and the data not be
+  altered: the times are stored as predicted, and the kiosk shows the credit.
 - **Bins.** Each Norwegian household's collection days, from Binable (`BINABLE_API_KEY`; its anonymous limit is a
   handful of requests), asked one address at a time twice a day. 400/404 is stored as not found; after a 429 the rest
   of the batch keeps what was stored. Addresses are hashed in their keys and never logged.
@@ -120,6 +133,7 @@ Logs are JSON lines on stderr; `LOG_LEVEL=debug` shows each cycle.
 | `REDIS_PASSWORD` | none | kept out of the URL |
 | `SHARD_INDEX`, `SHARD_COUNT` | `0`, `1` | see below |
 | `TFL_APP_KEY` | none | TfL providers only |
+| `SWIFTLY_API_KEY` | none | `lametro` only; without it, nothing is written |
 | `LOG_LEVEL` | `info` | |
 
 ## Sharding

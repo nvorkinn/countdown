@@ -64,6 +64,7 @@ def test_the_stored_config_is_a_config_the_contract_allows():
         "940GZZLUOVL",
         "NSR:StopPlace:58381",
         "MTA:127",
+        "LAMETRO:rail:80122S",
     ]
 
 
