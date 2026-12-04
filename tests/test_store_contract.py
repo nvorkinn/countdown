@@ -22,6 +22,7 @@ from countdown_api import keys as contract_keys
 from countdown_providers.bank_holidays.main import BankHolidaysProvider
 from countdown_providers.entur.main import EnturProvider
 from countdown_providers.floods.main import FloodsProvider
+from countdown_providers.lametro.main import LaMetroProvider
 from countdown_providers.locations.main import LocationsProvider
 from countdown_providers.locations.reader import LocationReader
 from countdown_providers.met_office.main import MetOfficeProvider
@@ -270,7 +271,13 @@ LOCATION = fixtures.load("location.json")
 FLOODS = fixtures.load("floods.json")
 METALERTS = fixtures.load("metalerts.json")
 MTA = MtaSubwayProvider(SESSION)
-STOPS = DEPARTURES["stops"] + fixtures.load("departures_mta.json")["stops"]
+LAMETRO = LaMetroProvider(SESSION, api_key=None)
+STOPS = [
+    *DEPARTURES["stops"],
+    *fixtures.load("departures_mta.json")["stops"],
+    *fixtures.load("departures_lametro_rail.json")["stops"],
+    *fixtures.load("departures_lametro_bus.json")["stops"],
+]
 LOCATIONS_EXAMPLES = LOCATION["locations"] + fixtures.load("location_us.json")["locations"]
 NWS = fixtures.load("nws.json")
 MTA_ALERTS = fixtures.load("mta_alerts.json")
@@ -287,7 +294,7 @@ def assert_round_trips[M: BaseModel](model: type[M], value: dict) -> M:
 def test_the_departures_providers_write_the_contracts_departures(stop):
     stored = assert_round_trips(StopDepartures, stop["value"])
 
-    providers = {"NSR:": ENTUR, "MTA:": MTA}
+    providers = {"NSR:": ENTUR, "MTA:": MTA, "LAMETRO:": LAMETRO}
     provider = next((p for prefix, p in providers.items() if stored.stop_id.startswith(prefix)), TFL)
     assert provider.output_key(stored.stop_id) == stop["key"]
     assert provider.ttl_s == DEPARTURES["ttl_s"]

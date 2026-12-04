@@ -175,6 +175,24 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # Los Angeles: LA Metro's rail stations' and bus stops' departures (v1:sub:lametro), from Swiftly's GTFS-realtime
+  # feeds. Needs SWIFTLY_API_KEY; without it, it logs a warning and writes nothing. The key isn't in OpenBao yet, so
+  # there's no swiftly.env here: a follow-up adds it to secrets-map.json and this service's env_file.
+  lametro:
+    image: ghcr.io/nvorkinn/countdown-providers:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}
+    command: countdown-provider-lametro
+    pull_policy: always
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ${SECRETS_DIR:?set by deploy.sh}/redis.env
+    logging:
+      driver: json-file
+      options:
+        tag: provider-lametro
+        max-size: 10m
+        max-file: "3"
+
   # The US National Weather Service's alerts at the notice boards' US ZIP codes (v1:sub:postcode), by place. Keyless.
   nws:
     image: ghcr.io/nvorkinn/countdown-providers:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}

@@ -12,6 +12,7 @@ PROVIDERS = [
     "entur",
     "entur_situations",
     "floods",
+    "lametro",
     "locations",
     "met_office",
     "metalerts",
