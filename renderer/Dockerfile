@@ -6,10 +6,14 @@ FROM python:3.14-slim
 LABEL org.opencontainers.image.source="https://github.com/nvorkinn/countdown"
 LABEL org.opencontainers.image.description="countdown render pool: the workers and the ticker"
 
-# fribidi turns on Pillow's Raqm text layout, which the snapshot tests render with. libzstd1 is already in the base
-# image: naming it takes Debian's security update when the base image still ships an older build.
+# Debian's security fixes the base image hasn't been rebuilt on yet (OpenSSL's and libzstd1's, so far), then fribidi,
+# which turns on Pillow's Raqm text layout, which the snapshot tests render with.
+# APT_UPGRADES (a hash of the base image's pending Debian upgrades, from release.yml) rebuilds this layer when one ships:
+# without it the release's build cache kept an upgrade from before a fix.
+ARG APT_UPGRADES
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfribidi0 libzstd1 \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libfribidi0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Third-party packages first, pinned and hashed from uv.lock (dev/build_dist.sh), in a layer of their own: the
