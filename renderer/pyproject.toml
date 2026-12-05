@@ -32,5 +32,5 @@ opentelemetry-sdk = "opentelemetry"
 opentelemetry-exporter-otlp-proto-http = "opentelemetry"
 
 [build-system]
-requires = ["uv_build>=0.12.0,<0.13.0"]
+requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
