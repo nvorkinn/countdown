@@ -293,8 +293,8 @@ def test_workers_side_by_side_never_render_a_screen_twice_at_once_and_draw_after
     last_job = {}
     for i in range(300):
         device = devices[i % 3]
-        render_queue.enqueue(client, device)
         last_job[device] = time.monotonic()
+        render_queue.enqueue(client, device)
         time.sleep(0.001)
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline and (
