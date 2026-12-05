@@ -23,7 +23,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Run Ruff
         run: uv run --frozen --only-group dev ruff check --output-format=github .
@@ -43,7 +43,7 @@ jobs:
 
       # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
 
@@ -71,7 +71,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -94,7 +94,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -121,7 +121,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install system dependencies
         # libfribidi0 turns on Pillow's Raqm text layout, which the golden images are drawn with. redis-server is for the
@@ -204,7 +204,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh
@@ -220,7 +220,7 @@ jobs:
       - name: Scan image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          version: v0.75.0
+          version: v0.77.0
           scan-type: image
           image-ref: countdown-renderer:ci
           scanners: vuln,misconfig
@@ -311,7 +311,7 @@ jobs:
         run: git submodule update --init
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh
@@ -324,7 +324,7 @@ jobs:
       - name: Scan image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          version: v0.75.0
+          version: v0.77.0
           scan-type: image
           image-ref: countdown-providers:ci
           scanners: vuln,misconfig
