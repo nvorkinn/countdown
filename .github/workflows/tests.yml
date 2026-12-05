@@ -173,7 +173,7 @@ jobs:
           tags: countdown-snapshots
           load: true
           cache-from: type=gha,scope=snapshots
-          cache-to: type=gha,scope=snapshots,mode=max
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=snapshots,mode=max' || '' }}
 
       - name: Run snapshot tests
         run: |
