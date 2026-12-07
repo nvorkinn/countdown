@@ -27,7 +27,7 @@ COPY api/pyproject.toml api/
 COPY shared/pyproject.toml shared/
 COPY renderer/pyproject.toml renderer/
 COPY providers/pyproject.toml providers/
-RUN uv sync --frozen --no-install-workspace
+RUN uv sync --frozen --no-install-workspace --no-group lint
 
 # Material Symbols, the one font the renderer downloads (utils.google_symbols), from a pinned commit and checked
 # against its hash. Copied to the mounted repo's fonts/ at run time, where the renderer looks for it.
