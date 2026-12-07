@@ -4,25 +4,67 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  # Every lint step runs even when one before it fails (`!cancelled()`), so a run reports all of them.
+  # Every check runs even when one before it fails (`!cancelled()`), so a run reports all of them.
   lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
+      # The store contract at the commit this one records, not countdown-api's main: what's tested is what's released.
+      - name: Check out the API contract submodule
+        run: git submodule update --init
+      # Restore only: the test job saves the uv cache.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
           version-file: ".tool-versions"
+      # The whole project, not just the linters: ty and deptry check against the installed dependencies.
+      - name: Install dependencies
+        run: uv sync --frozen
+      # The hooks' environments, keyed on the config that pins them.
+      - name: Cache pre-commit environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run Ruff
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync ruff check --output-format=github .
+
+      - name: Check Ruff formatting
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync ruff format --check --diff .
+
+      - name: Run ty
+        if: ${{ !cancelled() }}
+        run: uv run --no-sync ty check --output-format=github
+
+      # Unused, missing and transitive dependencies. One run per package, each against its own pyproject.toml (the
+      # root's [tool.deptry] says why api/ is left out), and every package even if an earlier one fails.
+      - name: Run deptry
+        if: ${{ !cancelled() }}
+        run: |
+          failed=0
+          uv run --no-sync deptry . || failed=1
+          for package in shared renderer providers; do
+            (cd "$package" && uv run --no-sync deptry src) || failed=1
+          done
+          exit "$failed"
+
+      # The file hygiene hooks of .pre-commit-config.yaml. Ruff and ty are skipped: they run above.
+      - name: Run pre-commit
+        if: ${{ !cancelled() }}
+        env:
+          SKIP: ruff-check,ruff-format,ty
+        run: uv run --no-sync pre-commit run --all-files --show-diff-on-failure
 
       - name: Run actionlint
         if: ${{ !cancelled() }}
@@ -40,14 +82,14 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uv run --frozen --only-group lint zizmor --format=plain .github/workflows
+        run: uv run --no-sync zizmor --format=plain .github/workflows
 
       # Every tracked shell script outside the vendored submodule.
       - name: Run shellcheck
         if: ${{ !cancelled() }}
-        run: git ls-files -z -- '*.sh' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint shellcheck
+        run: git ls-files -z -- '*.sh' ':!:api' | xargs -0 --no-run-if-empty uv run --no-sync shellcheck
 
       # Every tracked Dockerfile (Dockerfile, *.Dockerfile) outside the vendored submodule.
       - name: Run hadolint
         if: ${{ !cancelled() }}
-        run: git ls-files -z -- 'Dockerfile' '**/Dockerfile' '*.Dockerfile' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint hadolint
+        run: git ls-files -z -- 'Dockerfile' '**/Dockerfile' '*.Dockerfile' ':!:api' | xargs -0 --no-run-if-empty uv run --no-sync hadolint
