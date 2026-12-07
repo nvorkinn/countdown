@@ -56,6 +56,9 @@ jobs:
     # The snapshot tests, in the pinned Linux image the goldens are drawn in (dev/snapshots.Dockerfile), so each
     # compares exactly. Locally: dev/snapshots.sh test (or update).
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -65,19 +68,56 @@ jobs:
       - name: Check out the API contract submodule
         run: git submodule update --init
 
+      # The image is published to GHCR under a hash of everything it's built from, so a run whose inputs main has
+      # already built pulls it instead of building. Only pushes to main publish, so a pull request can't plant an image
+      # under a tag main would trust.
+      - name: Image tag
+        id: image
+        env:
+          INPUTS_HASH: ${{ hashFiles('dev/snapshots.Dockerfile', 'uv.lock', 'pyproject.toml', 'api/pyproject.toml', 'shared/pyproject.toml', 'renderer/pyproject.toml', 'providers/pyproject.toml') }}
+        run: echo "ref=ghcr.io/nvorkinn/countdown-snapshots:${INPUTS_HASH:0:16}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull image
+        id: pull
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          if docker pull --quiet "$IMAGE"; then
+            docker tag "$IMAGE" countdown-snapshots
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Docker Buildx
+        if: steps.pull.outputs.hit != 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build image
-        # Its layers are cached by their inputs: the locked packages change only with a pyproject or uv.lock.
+        if: steps.pull.outputs.hit != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: dev/snapshots.Dockerfile
-          tags: countdown-snapshots
+          tags: |
+            countdown-snapshots
+            ${{ steps.image.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           load: true
           cache-from: type=gha,scope=snapshots
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=snapshots,mode=max' || '' }}
+
+      - name: Publish image
+        if: steps.pull.outputs.hit != 'true' && github.event_name == 'push'
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+        run: docker push --quiet "$IMAGE"
 
       - name: Run snapshot tests
         run: |
