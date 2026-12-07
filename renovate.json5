@@ -5,8 +5,8 @@
   // `chore(deps): update dependencies`, for every manager's updates, major ones included. Security fixes (from the
   // repository's Dependabot alerts) come as their own PRs, at any time.
   //
-  // This file adds only what is Countdown's own: cloning the api/ submodule, the pre-commit manager, and keeping the
-  // snapshot image's Python (and api/'s own dependencies) out of Renovate's hands.
+  // This file adds only what is Countdown's own: cloning the api/ submodule, the pre-commit manager, and keeping api/'s
+  // own dependencies out of Renovate's hands.
   extends: ["github>nvorkinn/.github#v1.10.0"],
   // api/ is a workspace member, so `uv lock` (which refreshes uv.lock with each update) fails without it checked out.
   cloneSubmodules: true,
@@ -16,15 +16,6 @@
     enabled: true,
   },
   packageRules: [
-    {
-      // The snapshot image is pinned by digest on purpose: the goldens in tests/images/ are drawn in it, so any new
-      // python base (even a patch or a new digest of the same tag) can change the pixels. Bump it by hand, redrawing
-      // the goldens (see README.md). Its uv image is left to Renovate.
-      matchFileNames: ["dev/snapshots.Dockerfile"],
-      matchDatasources: ["docker"],
-      matchPackageNames: ["python"],
-      enabled: false,
-    },
     {
       // The countdown-api submodule, cloned (cloneSubmodules) only so uv can lock the workspace: bump-countdown-api.yml
       // moves it, and its dependencies are updated in its own repository.

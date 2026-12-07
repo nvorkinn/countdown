@@ -129,9 +129,9 @@ dev/snapshots.sh update    # redraw the goldens
 
 A mismatch writes `tests/images/_failures/<name>.actual.png` and `<name>.diff.png`. Review the changed PNGs (GitHub's
 "Files changed" shows image diffs) and commit them with the code. To add a scenario, add a function that builds its
-panels and calls `snapshot.assert_matches("some_name", image)`, then run `update` once. Bump the image when the base
-image or the font should change: its digest and the font's hash are `ARG`s at the top of the Dockerfile, and the goldens
-are redrawn with it.
+panels and calls `snapshot.assert_matches("some_name", image)`, then run `update` once. Renovate keeps the base image's
+digest current; if a bump changes the pixels, its PR fails the `snapshots` job, so run `update` on that branch. The font
+is bumped by hand: its commit and hash are `ARG`s in the Dockerfile, and the goldens are redrawn with it.
 
 ## Logs and metrics
 
