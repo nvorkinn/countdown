@@ -224,7 +224,7 @@ jobs:
       # countdown_api wheel, which the step above builds from the submodule like the other workspace packages.
       - name: Build image
         # Its own checks run here: the font is baked in and Raqm text layout is available.
-        run: docker build -f renderer/Dockerfile -t countdown-renderer:ci .
+        run: docker build -f renderer/Dockerfile -t countdown-renderer:ci --build-arg UV_PYTHON .
 
       # Fixable HIGH/CRITICAL vulnerabilities in the image's OS packages and Python packages, plus Dockerfile
       # misconfigurations. Accepted findings live in .trivyignore, each with a reason and an expiry.
@@ -330,7 +330,7 @@ jobs:
         run: ./dev/build_dist.sh
 
       - name: Build image
-        run: docker build -f providers/Dockerfile -t countdown-providers:ci .
+        run: docker build -f providers/Dockerfile -t countdown-providers:ci --build-args UV_PYTHON=${{ env.UV_PYTHON }} .
 
       # Fixable HIGH/CRITICAL vulnerabilities in the image's OS packages and Python packages, plus Dockerfile
       # misconfigurations. Accepted findings live in .trivyignore, each with a reason and an expiry.
