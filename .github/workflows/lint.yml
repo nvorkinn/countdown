@@ -10,14 +10,22 @@ permissions:
   contents: read
 
 jobs:
-  actionlint:
+  # Every lint step runs even when one before it fails (`!cancelled()`), so a run reports all of them.
+  lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          save-cache: false
+          version-file: ".tool-versions"
+
       - name: Run actionlint
+        if: ${{ !cancelled() }}
         env:
           VERSION: 1.7.12
           SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
@@ -28,51 +36,18 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/actionlint" actionlint
           "$RUNNER_TEMP/actionlint/actionlint" -color
 
-  zizmor:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          save-cache: false
-          version-file: ".tool-versions"
       - name: Run zizmor
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run --frozen --only-group lint zizmor --format=plain .github/workflows
 
-  shellcheck:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          save-cache: false
-          version-file: ".tool-versions"
       # Every tracked shell script outside the vendored submodule.
       - name: Run shellcheck
+        if: ${{ !cancelled() }}
         run: git ls-files -z -- '*.sh' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint shellcheck
 
-  hadolint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Restore only: this job installs just the lint group, so it must not save a cache the test jobs would use.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          save-cache: false
-          version-file: ".tool-versions"
       # Every tracked Dockerfile (Dockerfile, *.Dockerfile) outside the vendored submodule.
       - name: Run hadolint
+        if: ${{ !cancelled() }}
         run: git ls-files -z -- 'Dockerfile' '**/Dockerfile' '*.Dockerfile' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint hadolint
