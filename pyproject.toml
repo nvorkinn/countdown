@@ -92,6 +92,7 @@ source = [
 skip_empty = true
 
 [tool.ruff]
+target-version = "py314"
 line-length = 120
 # So isort knows the workspace packages are first-party.
 src = [

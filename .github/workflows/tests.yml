@@ -27,9 +27,6 @@ jobs:
         with:
           version-file: ".tool-versions"
 
-      - name: Generate Python Version File
-        run: uv python pin
-
       - name: Run Ruff
         run: uv run --frozen --only-group dev ruff check --output-format=github .
 
