@@ -46,8 +46,7 @@ dev = [
     "ruff",
     "ty",
 ]
-# The lint jobs' tools (lint.yml, and the file hygiene hooks in tests.yml), run from uv.lock like everything else.
-# CI installs only this group for them (`uv run --only-group lint`).
+# The linters' tools (lint.yml), run from uv.lock like everything else.
 lint = [
     # The shellcheck and hadolint binaries, as wheels.
     "hadolint-py",
@@ -69,7 +68,7 @@ members = [
 timeout = 120
 
 # Unused, missing and transitive dependencies. A workspace takes one run per package, each against the dependencies in
-# its own pyproject.toml: `deptry src` in shared/, renderer/ and providers/ (the deptry job in tests.yml runs them; api/
+# its own pyproject.toml: `deptry src` in shared/, renderer/ and providers/ (lint.yml runs them; api/
 # is the countdown-api submodule, which its own repository checks). The packages' sources are theirs to check and
 # deptry skips tests/ by default (they import the workspace's packages and what those use), so this run reads only
 # this file's own dependencies.
