@@ -1,7 +1,7 @@
 # countdown-providers: every provider (one per API) in one image; each Compose service picks its provider by
 # command, e.g. `countdown-provider-weather`. Built from a release's wheels -- the build context is the repository
 # root, after `uv build --wheel --all-packages` has filled dist/. See README.md.
-ARG UV_PYTHON=3.14
+ARG UV_PYTHON
 FROM python:${UV_PYTHON}-slim
 
 LABEL org.opencontainers.image.source="https://github.com/nvorkinn/countdown"

@@ -130,7 +130,9 @@ jobs:
           # than the Actions cache, which a tag's run can't read from another tag's.
           cache-from: type=registry,ref=ghcr.io/nvorkinn/countdown-${{ matrix.image }}:buildcache-${{ matrix.arch }}
           cache-to: type=registry,ref=ghcr.io/nvorkinn/countdown-${{ matrix.image }}:buildcache-${{ matrix.arch }},mode=max,image-manifest=true,oci-mediatypes=true
-          build-args: APT_UPGRADES=${{ steps.apt.outputs.upgrades }},UV_PYTHON=${{ env.UV_PYTHON }}
+          build-args: |
+            APT_UPGRADES=${{ steps.apt.outputs.upgrades }}
+            UV_PYTHON=${{ env.UV_PYTHON }}
       - name: Save the digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
