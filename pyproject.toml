@@ -5,7 +5,6 @@ authors = [{ name = "Nikolai Vorkinn" }]
 version = "0.0.0-dev"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
 # The workspace's own packages, so `uv sync` installs them all (editable) for the tests.
 dependencies = [
     "countdown-api",
@@ -93,7 +92,6 @@ source = [
 skip_empty = true
 
 [tool.ruff]
-target-version = "py314"
 line-length = 120
 # So isort knows the workspace packages are first-party.
 src = [

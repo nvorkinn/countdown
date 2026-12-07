@@ -24,6 +24,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Run Ruff
         run: uv run --frozen --only-group dev ruff check --output-format=github .
@@ -46,6 +48,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
+          version-file: ".tool-versions"
 
       # The hooks' environments, keyed on the config that pins them.
       - name: Cache pre-commit environments
@@ -72,6 +75,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -95,6 +100,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -122,6 +129,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Install system dependencies
         # libfribidi0 turns on Pillow's Raqm text layout, which the golden images are drawn with. redis-server is for the
@@ -205,6 +214,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh
@@ -312,6 +323,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: ".tool-versions"
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh

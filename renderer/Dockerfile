@@ -1,7 +1,8 @@
 # countdown-renderer: the render pool (countdown-render-worker, the default, and countdown-render-ticker), which draws
 # the frames the screens (the ESP32) fetch from the broker. Built from a release's wheels -- the build context is
 # the repository root, after `uv build --wheel --all-packages` has filled dist/. See deploy/README.md.
-FROM python:3.14-slim
+ARG UV_PYTHON
+FROM python:${UV_PYTHON}-slim
 
 LABEL org.opencontainers.image.source="https://github.com/nvorkinn/countdown"
 LABEL org.opencontainers.image.description="countdown render pool: the workers and the ticker"

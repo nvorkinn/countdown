@@ -39,6 +39,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
+          version-file: ".tool-versions"
       - name: Run zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,6 +56,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
+          version-file: ".tool-versions"
       # Every tracked shell script outside the vendored submodule.
       - name: Run shellcheck
         run: git ls-files -z -- '*.sh' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint shellcheck
@@ -70,6 +72,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           save-cache: false
+          version-file: ".tool-versions"
       # Every tracked Dockerfile (Dockerfile, *.Dockerfile) outside the vendored submodule.
       - name: Run hadolint
         run: git ls-files -z -- 'Dockerfile' '**/Dockerfile' '*.Dockerfile' ':!:api' | xargs -0 --no-run-if-empty uv run --frozen --only-group lint hadolint
