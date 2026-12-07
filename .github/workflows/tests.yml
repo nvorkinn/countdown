@@ -330,7 +330,7 @@ jobs:
         run: ./dev/build_dist.sh
 
       - name: Build image
-        run: docker build -f providers/Dockerfile -t countdown-providers:ci --build-args UV_PYTHON=${{ env.UV_PYTHON }} .
+        run: docker build -f providers/Dockerfile -t countdown-providers:ci --build-arg UV_PYTHON=${{ env.UV_PYTHON }} .
 
       # Fixable HIGH/CRITICAL vulnerabilities in the image's OS packages and Python packages, plus Dockerfile
       # misconfigurations. Accepted findings live in .trivyignore, each with a reason and an expiry.
