@@ -3,7 +3,7 @@
 # third-party packages and the one downloaded font; the repo is mounted at run time, never copied in.
 
 # Pinned by digest: the manifest list, so linux/amd64 and linux/arm64 both resolve from it.
-ARG PYTHON_IMAGE=python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+ARG PYTHON_IMAGE=python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 FROM ${PYTHON_IMAGE}
 
 # fribidi turns on Pillow's Raqm text layout, which the snapshots are drawn with.
