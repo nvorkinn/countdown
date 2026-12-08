@@ -3,12 +3,14 @@
 # third-party packages and the one downloaded font; the repo is mounted at run time, never copied in.
 
 # Pinned by digest: the manifest list, so linux/amd64 and linux/arm64 both resolve from it.
-ARG PYTHON_IMAGE=python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+ARG PYTHON_IMAGE=python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 FROM ${PYTHON_IMAGE}
 
 # fribidi turns on Pillow's Raqm text layout, which the snapshots are drawn with.
+# gcc, libc6-dev and make build lupa (fakeredis[lua]'s Lua), which has no cp315 wheel for manylinux x86_64 or aarch64
+# yet, so uv builds it from source. Drop them once lupa ships one.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfribidi0 \
+    && apt-get install -y --no-install-recommends libfribidi0 gcc libc6-dev make \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
