@@ -41,10 +41,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # For `uv lock`, as in tests.yml.
+      # For `uv lock`, as in tests.yml. No cache: locking fetches only metadata, and saving one under main's key would
+      # race the test job's (tests.yml says why).
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: ".tool-versions"
+          enable-cache: false
 
       - name: Move the submodule to countdown-api's main and open or update the PR
         env:
