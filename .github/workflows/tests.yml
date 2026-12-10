@@ -27,10 +27,25 @@ jobs:
       - name: Check out the API contract submodule
         run: git submodule update --init
 
+      # uv's cache is this job's own actions/cache below, not setup-uv's: setup-uv keys on uv.lock with no fallback,
+      # so every relock (each countdown-api bump) started cold, and whichever job finished first saved its cache under
+      # the shared key, so the image jobs' near-empty one won and this job's was never saved. Cold meant building lupa
+      # (fakeredis[lua]) from source, ~3 minutes, as it has no wheel for our Python.
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: ".tool-versions"
+          enable-cache: false
+          cache-local-path: ${{ runner.temp }}/uv-cache
+
+      # Keyed on the Python and uv in .tool-versions and on uv.lock; a relock restores the newest cache for the same
+      # .tool-versions, which still holds the wheels built from source. Lint restores the same key. Only this job saves.
+      - name: Cache uv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/uv-cache
+          key: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.tool-versions') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.tool-versions') }}-
 
       # For the render queue's and the render pool's tests against a real Redis (each starts its own; they skip without
       # it): a redis-server on the PATH that runs the Redis image on the host network, so no apt-get (whose Ubuntu mirror
@@ -63,6 +78,11 @@ jobs:
       - name: Add coverage summary
         if: always()
         run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+      # Before the cache is saved: drops the wheels uv downloaded (quicker to fetch again than to restore) and keeps
+      # the ones it built from source.
+      - name: Prune uv's cache
+        run: uv cache prune --ci
 
   snapshots:
     # The snapshot tests, in the pinned Linux image the goldens are drawn in (dev/snapshots.Dockerfile), so each
@@ -159,10 +179,13 @@ jobs:
       - name: Check out the API contract submodule
         run: git submodule update --init
 
+      # No cache: building the wheels and exporting the requirements downloads nothing, and a save here would race the
+      # test job's (see there).
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: ".tool-versions"
+          enable-cache: false
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh
@@ -268,10 +291,13 @@ jobs:
       - name: Check out the API contract submodule
         run: git submodule update --init
 
+      # No cache: building the wheels and exporting the requirements downloads nothing, and a save here would race the
+      # test job's (see there).
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: ".tool-versions"
+          enable-cache: false
 
       - name: Build wheels and requirements
         run: ./dev/build_dist.sh

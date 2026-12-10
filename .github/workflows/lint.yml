@@ -20,11 +20,18 @@ jobs:
       # The store contract at the commit this one records, not countdown-api's main: what's tested is what's released.
       - name: Check out the API contract submodule
         run: git submodule update --init
-      # Restore only: the test job saves the uv cache.
+      # uv's cache is the test job's (tests.yml says why it isn't setup-uv's): restored here, never saved.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          save-cache: false
           version-file: ".tool-versions"
+          enable-cache: false
+          cache-local-path: ${{ runner.temp }}/uv-cache
+      - name: Restore uv's cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/uv-cache
+          key: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.tool-versions') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.tool-versions') }}-
       # The whole project, not just the linters: ty and deptry check against the installed dependencies.
       - name: Install dependencies
         run: uv sync --frozen
