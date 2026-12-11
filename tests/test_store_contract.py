@@ -174,8 +174,10 @@ def test_the_spotify_area_reads_the_covers_by_their_urls_key():
 def test_each_provider_reads_its_sources_subscription_set():
     example = fixtures.load("subscriptions.json")
     redis = fakeredis.FakeAsyncRedis(decode_responses=True)
+    # Redis has no empty set: an empty one in the example (v1:sub:bikes) is no key at all.
     for key, members in example["sets"].items():
-        asyncio.run(redis.sadd(key, *members))
+        if members:
+            asyncio.run(redis.sadd(key, *members))
 
     class Reader:
         interval_s = 60
