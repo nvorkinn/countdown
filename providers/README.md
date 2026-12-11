@@ -24,7 +24,8 @@ providers and the render pool share them.
 
 ## The providers
 
-Each has a console script `countdown-provider-<name>` and a compose service `<name>`.
+Each has a console script `countdown-provider-<name>` and a compose service `<name>`; `bikes` is a Go binary of that
+name instead.
 
 | Provider | Reads | Writes (TTL) | Every |
 |---|---|---|---|
@@ -43,6 +44,7 @@ Each has a console script `countdown-provider-<name>` and a compose service `<na
 | `bank-holidays` | nothing (`fixed_ids`) | `v1:notices:bank-holidays` (7 days) | 6 h |
 | `locations` | `v1:sub:postcode`, `v1:sub:weather` | `v1:location:<place>` (7 days) | 5 min |
 | `background` | `v1:sub:background`, `v1:background-place:<key>`, `v1:weather:<key>` | `v1:background:<key>` and `v1:background-image:<sha256>` (2 days) | 5 min |
+| `bikes` | `v1:sub:bikes` | `v1:bikes:<position>` (3 min) | 1 min |
 
 `<place>` is `keys.place(postcode)`, e.g. `SE173LL`. What each stores, as it came from upstream, so the render pool
 makes the notices when it draws, in the screen's language:
@@ -107,6 +109,9 @@ makes the notices when it draws, in the screen's language:
   once a day and a new one at once; one neither service knows is written as not found. A place that is new or has moved
   is announced on `v1:location:changed`, which wakes the providers that read it (`wakes_on`) so their notices follow
   within seconds. A second runner in the same process places the postcodes that weather keys stand for.
+- **Bikes.** Go, in `providers/bikes` (its own module, built against the api submodule): bikes and docks near each
+  subscribed position from public GBFS feeds, those of Citi Bike, Lime New York, LA Metro Bike Share and Oslo Bysykkel,
+  and of Voi, Ryde and Bolt in Oslo through Entur's mobility API.
 - **Pace.** A provider with bursty data defines `pace(item_id, fetched)` (`provider.py`); the runner writes
   `v1:pace:<name>:<id>` with a short TTL, which countdown-server reads to poll sooner.
 
@@ -161,13 +166,15 @@ fetches it. Changing `SHARD_COUNT` moves most ids, which is harmless.
 
 ## The image
 
-All providers are in one image, `ghcr.io/nvorkinn/countdown-providers:<tag>`, built by each release from its own wheels
-and pinned to the release by the deploy. Its default command is the TfL provider; a service picks another with
-`command`. To build it locally, from the repository root:
+The Python providers are in one image, `ghcr.io/nvorkinn/countdown-providers:<tag>`, built by each release from its own
+wheels and pinned to the release by the deploy. Its default command is the TfL provider; a service picks another with
+`command`. `bikes` has its own, `ghcr.io/nvorkinn/countdown-provider-bikes:<tag>` (`providers/bikes/Dockerfile`), built
+and pinned the same way. To build them locally, from the repository root:
 
 ```sh
 ./dev/build_dist.sh   # the wheels and each image's requirements, in dist/
 docker build -f providers/Dockerfile -t countdown-providers:dev .
+docker build -f providers/bikes/Dockerfile -t countdown-provider-bikes:dev .   # needs the api submodule
 ```
 
 ## In production
