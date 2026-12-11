@@ -26,7 +26,8 @@ countdown_api.keys (its builders say what each holds, its TTL, and who writes an
   Norway (METALERTS, through `metalerts`) and the US National Weather Service's alerts at a US ZIP code (`nws`, by
   `place`), and a Norwegian household's bin collection days (`bins`, by its address in `v1:sub:address`, ADDRESS);
   and the MTA's subway service alerts, for the whole subway (MTA_ALERTS), its stations' departures going under
-  `departures` too, as LA Metro's (LAMETRO) do. Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S,
+  `departures` too, as LA Metro's (LAMETRO) do; and the shared bikes and scooters near a touchscreen's position
+  (`bikes`, by the members of `v1:sub:bikes`, BIKES). Each has its TTL beside it (DEPARTURES_TTL_S, WEATHER_TTL_S,
   LOCATION_TTL_S, FLOODS_TTL_S, METALERTS_TTL_S...).
 - The weather panel's backgrounds (written by the background provider, read by countdown-server): a place's day of
   them by weather key (`background`) and each picture's own bytes by its SHA-256 (`background_image`, not JSON), for
@@ -48,6 +49,8 @@ from countdown_api.keys import (
     BACKGROUND_TTL_S,
     BANK_HOLIDAYS,
     BANK_HOLIDAYS_TTL_S,
+    BIKES,
+    BIKES_TTL_S,
     BINS_TTL_S,
     DEPARTURES_TTL_S,
     DEVELOPER,
@@ -92,6 +95,7 @@ from countdown_api.keys import (
     background,
     background_image,
     background_place,
+    bikes,
     bins,
     config,
     departures,
@@ -127,6 +131,8 @@ __all__ = [
     "BACKGROUND_TTL_S",
     "BANK_HOLIDAYS",
     "BANK_HOLIDAYS_TTL_S",
+    "BIKES",
+    "BIKES_TTL_S",
     "BINS_TTL_S",
     "DEPARTURES_TTL_S",
     "DEVELOPER",
@@ -175,6 +181,7 @@ __all__ = [
     "background",
     "background_image",
     "background_place",
+    "bikes",
     "bins",
     "config",
     "departures",

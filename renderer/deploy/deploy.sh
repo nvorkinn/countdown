@@ -4,6 +4,7 @@
 # render pool's images to the release, brings them up, removes any per-screen renderer containers and volumes left on
 # the host, and drops older image tags. Run by hand it does the same to whatever daemon your docker talks to.
 # Usage: deploy.sh <tag> <secrets dir>     (secrets dir: the openbao-secrets action's output: redis.env, tfl.env, openai.env and binable.env)
+# With COUNTDOWN_ENVIRONMENT=dev it also runs the dev-only services (below).
 set -euo pipefail
 
 export COUNTDOWN_RENDERER_VERSION="$1"
@@ -11,6 +12,15 @@ export COUNTDOWN_RENDERER_VERSION="$1"
 SECRETS_DIR="$(cd "$2" && pwd)"
 export SECRETS_DIR
 cd "$(dirname "$0")"
+
+# The dev-only services (the compose profile `dev`, none at the moment) run on the dev host alone. deploy.yml sets
+# COUNTDOWN_ENVIRONMENT to the GitHub environment it deploys to; anything but `dev` (production, or a deploy by hand
+# that doesn't say) runs without them, whatever COMPOSE_PROFILES the shell had.
+if [ "${COUNTDOWN_ENVIRONMENT:-}" = dev ]; then
+  export COMPOSE_PROFILES=dev
+else
+  unset COMPOSE_PROFILES
+fi
 
 # One compose project per file, so the containers are named providers-<service>-1 and renderer-<service>-1.
 files=(docker-compose.providers.yml docker-compose.renderer.yml)

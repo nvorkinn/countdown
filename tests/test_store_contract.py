@@ -91,6 +91,7 @@ def test_the_keys_that_cross_are_the_contracts():
         "tfl_roads",
         "met_office",
         "nws",
+        "bikes",
     ):
         assert getattr(keys, name) is getattr(contract_keys, name)
     assert keys.BANK_HOLIDAYS == contract_keys.BANK_HOLIDAYS
@@ -105,6 +106,7 @@ def test_the_keys_that_cross_are_the_contracts():
     assert render_queue.QUEUED_TTL_MS == contract_keys.RENDER_QUEUED_TTL_MS
     assert frame_record.TTL_S == contract_keys.FRAME_TTL_S
     assert PACE_TTL_S == contract_keys.PACE_TTL_S
+    assert (keys.BIKES, keys.BIKES_TTL_S) == (contract_keys.BIKES, contract_keys.BIKES_TTL_S)
 
 
 # --- what the broker writes, read here ---------------------------------------------------------------------------

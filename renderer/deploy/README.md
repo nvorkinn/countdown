@@ -43,6 +43,10 @@ There are two environments, each its own host with its own countdown-server and 
   on `main` and deployed to dev, waits for a reviewer of the `approve-prod` environment, runs the same deploy,
   and then marks the release as the latest.
 
+Services only dev runs go in the compose profile `dev` (none at the moment):
+`deploy.yml` passes the environment's name as `COUNTDOWN_ENVIRONMENT`, and `deploy.sh` turns the profile on only when
+that is `dev`. Nothing to set up: production's deploy, and one run by hand without it, never starts them.
+
 To roll back, promote an older tag. To redeploy a release to dev, re-run its deploy job from the Actions tab.
 
 Set up once in the repo's settings (see also the [README](../../../README.md#one-time-github-setup)):
