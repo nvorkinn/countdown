@@ -267,3 +267,25 @@ services:
         tag: provider-background
         max-size: 10m
         max-file: "3"
+
+  # DEV ONLY: made-up New York bike share at v1:bikes:<position> (Citi Bike's real stations with simulated counts, and
+  # simulated Lime e-bikes), so the touchscreen's bikes card and Bikes tab can be tried against a real server before
+  # the real provider exists. Production has a real kiosk in Manhattan, which must never show fake bikes, so the service
+  # is in the `dev` profile: compose leaves it out unless COMPOSE_PROFILES names it, which deploy.sh sets only for the
+  # dev environment's deploy. Remove this service (and countdown_providers/bikes_stub) as soon as the Go `bikes`
+  # provider ships: two writers on the same keys would fight.
+  bikes-stub:
+    profiles: [dev]
+    image: ghcr.io/nvorkinn/countdown-providers:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}
+    command: countdown-provider-bikes-stub
+    pull_policy: always
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ${SECRETS_DIR:?set by deploy.sh}/redis.env
+    logging:
+      driver: json-file
+      options:
+        tag: provider-bikes-stub
+        max-size: 10m
+        max-file: "3"
