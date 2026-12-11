@@ -1,0 +1,29 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 5,
+  "version": "3.0",
+  "data": {
+    "vehicles": [
+      {
+        "vehicle_id": "YRY:Vehicle:ea157145-f1df-31ef-8f93-cd4935146000",
+        "lat": 59.92415,
+        "lon": 10.75633,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YRY:VehicleType:1",
+        "current_range_meters": 31500.0,
+        "pricing_plan_id": "YRY:PricingPlan:1"
+      },
+      {
+        "vehicle_id": "YRY:Vehicle:ea157145-f1df-31ef-8f93-cd4935146001",
+        "lat": 59.8331,
+        "lon": 10.434,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YRY:VehicleType:1",
+        "current_range_meters": 20000.0,
+        "pricing_plan_id": "YRY:PricingPlan:1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 60,
+  "version": "2.2",
+  "data": {
+    "bikes": [
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e000",
+        "lat": 40.75762,
+        "lon": -73.98512,
+        "is_reserved": false,
+        "is_disabled": false,
+        "current_range_meters": 28400,
+        "vehicle_type_id": "2",
+        "last_reported": 1797011970,
+        "vehicle_type": "bike",
+        "station_id": "08873e77-1d83-4b60-b9be-d383bbaa479f"
+      },
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e001",
+        "lat": 40.7589,
+        "lon": -73.9842,
+        "is_reserved": false,
+        "is_disabled": false,
+        "current_range_meters": 9100,
+        "vehicle_type_id": "2",
+        "last_reported": 1797011970,
+        "vehicle_type": "bike"
+      },
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e002",
+        "lat": 40.75981,
+        "lon": -73.98799,
+        "is_reserved": false,
+        "is_disabled": false,
+        "current_range_meters": 41000,
+        "vehicle_type_id": "2",
+        "last_reported": 1797011970,
+        "vehicle_type": "bike"
+      },
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e003",
+        "lat": 40.7583,
+        "lon": -73.9851,
+        "is_reserved": true,
+        "is_disabled": false,
+        "current_range_meters": 12000,
+        "vehicle_type_id": "1",
+        "last_reported": 1797011970,
+        "vehicle_type": "scooter"
+      },
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e004",
+        "lat": 40.7578,
+        "lon": -73.986,
+        "is_reserved": false,
+        "is_disabled": true,
+        "current_range_meters": 15000,
+        "vehicle_type_id": "1",
+        "last_reported": 1797011970,
+        "vehicle_type": "scooter"
+      },
+      {
+        "bike_id": "b0d3c269-d7f5-4d17-9b52-b7c7b273e005",
+        "lat": 40.7316,
+        "lon": -73.8055,
+        "is_reserved": false,
+        "is_disabled": false,
+        "current_range_meters": 7145,
+        "vehicle_type_id": "1",
+        "last_reported": 1797011970,
+        "vehicle_type": "scooter"
+      }
+    ]
+  }
+}

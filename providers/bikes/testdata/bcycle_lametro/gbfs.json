@@ -1,0 +1,23 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 0,
+  "version": "1.1",
+  "data": {
+    "en": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "{{base}}/bcycle_lametro/system_information.json"
+        },
+        {
+          "name": "station_information",
+          "url": "{{base}}/bcycle_lametro/station_information.json"
+        },
+        {
+          "name": "station_status",
+          "url": "{{base}}/bcycle_lametro/station_status.json"
+        }
+      ]
+    }
+  }
+}

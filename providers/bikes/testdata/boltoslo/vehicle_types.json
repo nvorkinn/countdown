@@ -1,0 +1,32 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 0,
+  "version": "3.0",
+  "data": {
+    "vehicle_types": [
+      {
+        "vehicle_type_id": "YBO:VehicleType:a4762863",
+        "form_factor": "scooter_standing",
+        "propulsion_type": "electric",
+        "max_range_meters": 12160.0,
+        "name": [
+          {
+            "text": "SCOOTER_STANDING",
+            "language": "en"
+          }
+        ]
+      },
+      {
+        "vehicle_type_id": "YBO:VehicleType:1df21533",
+        "form_factor": "car",
+        "propulsion_type": "combustion",
+        "name": [
+          {
+            "text": "CAR",
+            "language": "en"
+          }
+        ]
+      }
+    ]
+  }
+}

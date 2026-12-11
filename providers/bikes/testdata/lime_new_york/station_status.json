@@ -1,0 +1,25 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 0,
+  "version": "2.2",
+  "data": {
+    "stations": [
+      {
+        "station_id": "08873e77-1d83-4b60-b9be-d383bbaa479f",
+        "num_bikes_available": 1,
+        "vehicle_types_available": [
+          {
+            "vehicle_type_id": "2",
+            "count": 1
+          }
+        ],
+        "num_bikes_disabled": 0,
+        "num_docks_available": 23,
+        "is_installed": true,
+        "is_renting": true,
+        "is_returning": true,
+        "last_reported": 1797011970
+      }
+    ]
+  }
+}

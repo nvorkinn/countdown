@@ -1,0 +1,24 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 0,
+  "version": "3.0",
+  "data": {
+    "system_id": "boltoslo",
+    "languages": [
+      "en"
+    ],
+    "name": [
+      {
+        "text": "Bolt",
+        "language": "en"
+      }
+    ],
+    "operator": [
+      {
+        "text": "Bolt Technology OÜ",
+        "language": "en"
+      }
+    ],
+    "timezone": "Europe/Oslo"
+  }
+}

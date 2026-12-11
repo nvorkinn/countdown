@@ -1,0 +1,89 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 60,
+  "version": "2.3",
+  "data": {
+    "stations": [
+      {
+        "station_id": "66db6387-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "W 45 St & 8 Ave",
+        "short_name": "6000.01",
+        "lat": 40.75929,
+        "lon": -73.9886,
+        "region_id": "71",
+        "capacity": 39,
+        "is_charging": false
+      },
+      {
+        "station_id": "66dc0e99-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "Broadway & W 41 St",
+        "short_name": "6001.01",
+        "lat": 40.75514,
+        "lon": -73.98658,
+        "region_id": "71",
+        "capacity": 51,
+        "is_charging": false
+      },
+      {
+        "station_id": "66db237e-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "W 43 St & 6 Ave",
+        "short_name": "6002.01",
+        "lat": 40.75527,
+        "lon": -73.98317,
+        "region_id": "71",
+        "capacity": 47,
+        "is_charging": false
+      },
+      {
+        "station_id": "66dbc420-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "W 41 St & 8 Ave",
+        "short_name": "6003.01",
+        "lat": 40.75641,
+        "lon": -73.99003,
+        "region_id": "71",
+        "capacity": 59,
+        "is_charging": false
+      },
+      {
+        "station_id": "66dd45b0-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "W 49 St & 8 Ave",
+        "short_name": "6004.01",
+        "lat": 40.76227,
+        "lon": -73.98788,
+        "region_id": "71",
+        "capacity": 31,
+        "is_charging": false
+      },
+      {
+        "station_id": "66db9aa6-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "8 Ave & W 52 St",
+        "short_name": "6005.01",
+        "lat": 40.7637,
+        "lon": -73.98568,
+        "region_id": "71",
+        "capacity": 33,
+        "is_charging": false
+      },
+      {
+        "station_id": "66dc120f-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "Central Park S & 6 Ave",
+        "short_name": "6006.01",
+        "lat": 40.76591,
+        "lon": -73.97634,
+        "region_id": "71",
+        "capacity": 45,
+        "is_charging": false
+      },
+      {
+        "station_id": "66de63cd-0aca-11e7-82f6-3863bb44ef7c",
+        "name": "Old Fulton St",
+        "short_name": "6007.01",
+        "lat": 40.70277,
+        "lon": -73.99383,
+        "region_id": "71",
+        "capacity": 0,
+        "is_charging": false
+      }
+    ]
+  }
+}

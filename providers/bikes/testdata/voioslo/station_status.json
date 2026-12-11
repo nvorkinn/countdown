@@ -1,0 +1,23 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 30,
+  "version": "3.0",
+  "data": {
+    "stations": [
+      {
+        "station_id": "YVO:Station:e675ee00-6133-4c31-a0de-1d449af2e771",
+        "num_vehicles_available": 1,
+        "vehicle_types_available": [
+          {
+            "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+            "count": 1
+          }
+        ],
+        "is_installed": true,
+        "is_renting": true,
+        "is_returning": true,
+        "last_reported": "2026-12-11T17:59:30Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 3600,
+  "version": "1.1",
+  "data": {
+    "system_id": "bcycle_lametro",
+    "language": "en",
+    "name": "Metro Bike Share",
+    "timezone": "America/Los_Angeles",
+    "url": "https://bikeshare.metro.net"
+  }
+}

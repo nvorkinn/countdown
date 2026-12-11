@@ -1,0 +1,27 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 3600,
+  "version": "1.1",
+  "data": {
+    "stations": [
+      {
+        "station_id": "bcycle_lametro_3005",
+        "name": "7th & Flower",
+        "address": "700 Flower St",
+        "lat": 34.0485,
+        "lon": -118.25854,
+        "region_id": "bcycle_lametro_region_1",
+        "_bcycle_station_type": "Kiosk and Station"
+      },
+      {
+        "station_id": "bcycle_lametro_3006",
+        "name": "Olive & 8th",
+        "address": "800 Olive St",
+        "lat": 34.04554,
+        "lon": -118.25667,
+        "region_id": "bcycle_lametro_region_1",
+        "_bcycle_station_type": "Kiosk and Station"
+      }
+    ]
+  }
+}

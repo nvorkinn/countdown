@@ -1,0 +1,37 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 0,
+  "version": "1.1",
+  "data": {
+    "stations": [
+      {
+        "station_id": "bcycle_lametro_3005",
+        "num_bikes_available": 22,
+        "num_docks_available": 9,
+        "is_installed": 1,
+        "is_renting": 1,
+        "is_returning": 1,
+        "last_reported": 1797011890,
+        "num_bikes_available_types": {
+          "classic": 16,
+          "smart": 0,
+          "electric": 6
+        }
+      },
+      {
+        "station_id": "bcycle_lametro_3006",
+        "num_bikes_available": 0,
+        "num_docks_available": 21,
+        "is_installed": 1,
+        "is_renting": 0,
+        "is_returning": 1,
+        "last_reported": 1797010800,
+        "num_bikes_available_types": {
+          "classic": 0,
+          "smart": 0,
+          "electric": 0
+        }
+      }
+    ]
+  }
+}

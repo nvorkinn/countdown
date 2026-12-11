@@ -1,0 +1,24 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 60,
+  "version": "3.0",
+  "data": {
+    "system_id": "rydeoslo",
+    "languages": [
+      "no"
+    ],
+    "name": [
+      {
+        "text": "Ryde Oslo",
+        "language": "no"
+      }
+    ],
+    "operator": [
+      {
+        "text": "Ryde Technology",
+        "language": "no"
+      }
+    ],
+    "timezone": "Europe/Oslo"
+  }
+}

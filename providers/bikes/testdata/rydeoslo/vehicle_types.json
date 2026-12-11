@@ -1,0 +1,21 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 1800,
+  "version": "3.0",
+  "data": {
+    "vehicle_types": [
+      {
+        "vehicle_type_id": "YRY:VehicleType:1",
+        "form_factor": "scooter_standing",
+        "propulsion_type": "electric",
+        "max_range_meters": 56300.0,
+        "name": [
+          {
+            "text": "E-scooter",
+            "language": "no"
+          }
+        ]
+      }
+    ]
+  }
+}

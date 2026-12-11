@@ -1,0 +1,65 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 30,
+  "version": "3.0",
+  "data": {
+    "vehicles": [
+      {
+        "vehicle_id": "YVO:Vehicle:4379a1ed-023b-4e76-a89d-7cf62b817e00",
+        "lat": 59.92301,
+        "lon": 10.75902,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+        "last_reported": "2026-12-11T17:59:30Z",
+        "current_range_meters": 14200.0,
+        "current_fuel_percent": 0.18,
+        "station_id": "YVO:Station:e675ee00-6133-4c31-a0de-1d449af2e771"
+      },
+      {
+        "vehicle_id": "YVO:Vehicle:4379a1ed-023b-4e76-a89d-7cf62b817e01",
+        "lat": 59.92188,
+        "lon": 10.75701,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+        "last_reported": "2026-12-11T17:59:30Z",
+        "current_range_meters": 22000.0,
+        "current_fuel_percent": 0.28
+      },
+      {
+        "vehicle_id": "YVO:Vehicle:4379a1ed-023b-4e76-a89d-7cf62b817e02",
+        "lat": 59.92102,
+        "lon": 10.7618,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YVO:VehicleType:5c1e7d02",
+        "last_reported": "2026-12-11T17:59:30Z",
+        "current_range_meters": 37800.0,
+        "current_fuel_percent": 0.47
+      },
+      {
+        "vehicle_id": "YVO:Vehicle:4379a1ed-023b-4e76-a89d-7cf62b817e03",
+        "lat": 59.9226,
+        "lon": 10.759,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+        "last_reported": "2026-12-11T17:59:30Z",
+        "current_range_meters": 30000.0,
+        "current_fuel_percent": 0.38
+      },
+      {
+        "vehicle_id": "YVO:Vehicle:4379a1ed-023b-4e76-a89d-7cf62b817e04",
+        "lat": 59.9229,
+        "lon": 10.758,
+        "is_reserved": false,
+        "is_disabled": true,
+        "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+        "last_reported": "2026-12-11T17:59:30Z",
+        "current_range_meters": 5000.0,
+        "current_fuel_percent": 0.06
+      }
+    ]
+  }
+}
