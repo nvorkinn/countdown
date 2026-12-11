@@ -17,7 +17,7 @@ A uv workspace; `uv sync` installs everything editable.
 - `renderer/` (`countdown-renderer`): the render pool, `countdown-render-worker` and `countdown-render-ticker`; see
   [How rendering works](docs/stateless-renderers.md).
 - `providers/` (`countdown-providers`): one process per API, fetching what screens subscribe to into the store; see
-  [its README](providers/README.md).
+  [its README](providers/README.md). `providers/bikes/` is the one in Go, a module of its own outside the workspace.
 - `api/`: the [countdown-api](https://github.com/nvorkinn/countdown-api#readme) submodule, the store contract.
 
 Running them is in [`renderer/deploy/`](renderer/deploy/).

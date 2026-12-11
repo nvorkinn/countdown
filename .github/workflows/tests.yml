@@ -332,7 +332,7 @@ jobs:
           echo TFL_APP_KEY= > "$secrets/tfl.env"
           echo OPENAI_API_KEY= > "$secrets/openai.env"
           echo BINABLE_API_KEY= > "$secrets/binable.env"
-          # COMPOSE_PROFILES=dev: the dev-only services too (the bikes stub), which compose leaves out otherwise.
+          # COMPOSE_PROFILES=dev: the dev-only services too, which compose leaves out otherwise.
           services="$(COUNTDOWN_RENDERER_VERSION=ci SECRETS_DIR="$secrets" COMPOSE_PROFILES=dev \
             docker compose -f renderer/deploy/docker-compose.providers.yml config --format json \
             | jq -c '.services | to_entries[] | select(.value.image | startswith("ghcr.io/nvorkinn/countdown-providers:"))')"

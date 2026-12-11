@@ -1,0 +1,33 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 30,
+  "version": "3.0",
+  "data": {
+    "vehicle_types": [
+      {
+        "vehicle_type_id": "YVO:VehicleType:9b2111d6",
+        "form_factor": "scooter_standing",
+        "propulsion_type": "electric",
+        "max_range_meters": 80000.0,
+        "name": [
+          {
+            "text": "Voiager_9",
+            "language": "en"
+          }
+        ]
+      },
+      {
+        "vehicle_type_id": "YVO:VehicleType:5c1e7d02",
+        "form_factor": "bicycle",
+        "propulsion_type": "electric_assist",
+        "max_range_meters": 60000.0,
+        "name": [
+          {
+            "text": "Voi ebike",
+            "language": "en"
+          }
+        ]
+      }
+    ]
+  }
+}

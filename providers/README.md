@@ -24,7 +24,8 @@ providers and the render pool share them.
 
 ## The providers
 
-Each has a console script `countdown-provider-<name>` and a compose service `<name>`.
+Each has a console script `countdown-provider-<name>` and a compose service `<name>`; `bikes` is a Go binary of that
+name instead.
 
 | Provider | Reads | Writes (TTL) | Every |
 |---|---|---|---|
@@ -43,7 +44,7 @@ Each has a console script `countdown-provider-<name>` and a compose service `<na
 | `bank-holidays` | nothing (`fixed_ids`) | `v1:notices:bank-holidays` (7 days) | 6 h |
 | `locations` | `v1:sub:postcode`, `v1:sub:weather` | `v1:location:<place>` (7 days) | 5 min |
 | `background` | `v1:sub:background`, `v1:background-place:<key>`, `v1:weather:<key>` | `v1:background:<key>` and `v1:background-image:<sha256>` (2 days) | 5 min |
-| `bikes-stub` (dev only) | `v1:sub:bikes` | `v1:bikes:<position>` (3 min) | 1 min |
+| `bikes` | `v1:sub:bikes` | `v1:bikes:<position>` (3 min) | 1 min |
 
 `<place>` is `keys.place(postcode)`, e.g. `SE173LL`. What each stores, as it came from upstream, so the render pool
 makes the notices when it draws, in the screen's language:
@@ -108,15 +109,9 @@ makes the notices when it draws, in the screen's language:
   once a day and a new one at once; one neither service knows is written as not found. A place that is new or has moved
   is announced on `v1:location:changed`, which wakes the providers that read it (`wakes_on`) so their notices follow
   within seconds. A second runner in the same process places the postcodes that weather keys stand for.
-- **Bikes (a dev-only stub).** `bikes-stub` (`countdown_providers/bikes_stub`) stands in for the real bike-share
-  provider, which is being written in Go (`providers/bikes/`, compose service `bikes`), so the touchscreen's bikes card
-  and Bikes tab can be tried against a real server first. For each position in `v1:sub:bikes` it writes the contract's
-  StoredBikes: Citi Bike's real stations within 1,000 m (GBFS station_information, loaded daily; the contract
-  example's Midtown stations if that fails) with made-up counts that drift a bike at a time, and a few made-up Lime
-  e-bikes. Each system's credit says "Simulated". A position more than 3 km from any station is written with nothing.
-  It runs on dev only (the compose profile `dev`, which `deploy.sh` turns on for dev's deploy alone): production has a
-  real kiosk in Manhattan, which must never show fake bikes. **Remove it as soon as the Go `bikes` provider ships**:
-  two writers on the same keys would fight.
+- **Bikes.** Go, in `providers/bikes` (its own module, built against the api submodule): bikes and docks near each
+  subscribed position from public GBFS feeds, those of Citi Bike, Lime New York, LA Metro Bike Share and Oslo Bysykkel,
+  and of Voi, Ryde and Bolt in Oslo through Entur's mobility API.
 - **Pace.** A provider with bursty data defines `pace(item_id, fetched)` (`provider.py`); the runner writes
   `v1:pace:<name>:<id>` with a short TTL, which countdown-server reads to poll sooner.
 
@@ -171,13 +166,15 @@ fetches it. Changing `SHARD_COUNT` moves most ids, which is harmless.
 
 ## The image
 
-All providers are in one image, `ghcr.io/nvorkinn/countdown-providers:<tag>`, built by each release from its own wheels
-and pinned to the release by the deploy. Its default command is the TfL provider; a service picks another with
-`command`. To build it locally, from the repository root:
+The Python providers are in one image, `ghcr.io/nvorkinn/countdown-providers:<tag>`, built by each release from its own
+wheels and pinned to the release by the deploy. Its default command is the TfL provider; a service picks another with
+`command`. `bikes` has its own, `ghcr.io/nvorkinn/countdown-provider-bikes:<tag>` (`providers/bikes/Dockerfile`), built
+and pinned the same way. To build them locally, from the repository root:
 
 ```sh
 ./dev/build_dist.sh   # the wheels and each image's requirements, in dist/
 docker build -f providers/Dockerfile -t countdown-providers:dev .
+docker build -f providers/bikes/Dockerfile -t countdown-provider-bikes:dev .   # needs the api submodule
 ```
 
 ## In production

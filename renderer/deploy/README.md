@@ -10,7 +10,8 @@ rendering works: [How rendering works](../../docs/stateless-renderers.md).
 ## The images
 
 Every release builds `ghcr.io/nvorkinn/countdown-renderer` (the pool) and `ghcr.io/nvorkinn/countdown-providers` from
-that release's wheels, tagged `<tag>` and `latest`. The renderer image's entrypoint is `countdown-render-worker`; the
+that release's wheels, tagged `<tag>` and `latest`, and `ghcr.io/nvorkinn/countdown-provider-bikes` (Go,
+`providers/bikes/Dockerfile`), tagged `<tag>`. The renderer image's entrypoint is `countdown-render-worker`; the
 ticker overrides it with `countdown-render-ticker`. It keeps nothing: no identity, no volume. To build one locally,
 from the repository root:
 
@@ -30,7 +31,7 @@ draws it from the next minute on (at once after a config save).
 ssh (`DOCKER_HOST`), so the host needs only Docker. The script pins the images to the release, brings each project up in
 turn with `--wait` (first taking down the old `countdown-renderers` project, which was both in one file), and removes
 leftover `renderer-<slug>` containers (label `countdown.managed=1`) and their `-data` and `-key` volumes. It then removes
-older tags of the two images, keeping the running one and the newest other (to roll back to), and prunes dangling
+older tags of the images, keeping the running one and the newest other (to roll back to), and prunes dangling
 layers, so the host's disk doesn't fill with every release's images. It checks out the tag it deploys, so the compose
 files are that release's.
 
@@ -42,7 +43,7 @@ There are two environments, each its own host with its own countdown-server and 
   on `main` and deployed to dev, waits for a reviewer of the `approve-prod` environment, runs the same deploy,
   and then marks the release as the latest.
 
-Services only dev runs are in the compose profile `dev` (today the bikes stub, which writes made-up bikes):
+Services only dev runs go in the compose profile `dev` (none at the moment):
 `deploy.yml` passes the environment's name as `COUNTDOWN_ENVIRONMENT`, and `deploy.sh` turns the profile on only when
 that is `dev`. Nothing to set up: production's deploy, and one run by hand without it, never starts them.
 
@@ -74,9 +75,7 @@ Set up once in the repo's settings (see also the [README](../../../README.md#one
 ## Providers
 
 One service per provider: `tfl`, `tfl-notices`, `entur`, `entur-situations`, `weather`, `met-office`,
-`bank-holidays`, `floods`, `metalerts`, `mta`, `lametro`, `nws`, `bins`, `locations` and `background`, and on dev
-only `bikes-stub`, made-up bike share for trying the touchscreen's Bikes tab (the compose profile `dev`; it goes when
-the real `bikes` provider ships). The pool reads what they write, so a panel has nothing to draw until its provider has written.
+`bank-holidays`, `floods`, `metalerts`, `mta`, `lametro`, `nws`, `bins`, `locations`, `background` and `bikes`. The pool reads what they write, so a panel has nothing to draw until its provider has written.
 Providers fetch as they start, so that takes seconds. See [the providers](../../providers/README.md) for what each
 writes and how to check.
 

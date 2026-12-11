@@ -1,0 +1,50 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 3600,
+  "version": "3.0",
+  "data": {
+    "stations": [
+      {
+        "station_id": "YVO:Station:e675ee00-6133-4c31-a0de-1d449af2e771",
+        "name": [
+          {
+            "text": "Thorvald Meyers gate 49",
+            "language": "en"
+          }
+        ],
+        "lat": 59.92301,
+        "lon": 10.75902,
+        "is_virtual_station": true,
+        "station_area": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  10.75898,
+                  59.92299
+                ],
+                [
+                  10.75906,
+                  59.92299
+                ],
+                [
+                  10.75906,
+                  59.92303
+                ],
+                [
+                  10.75898,
+                  59.92303
+                ],
+                [
+                  10.75898,
+                  59.92299
+                ]
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

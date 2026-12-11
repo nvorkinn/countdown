@@ -20,8 +20,6 @@ from pydantic import BaseModel, TypeAdapter
 from countdown_api import fixtures, models, scripts
 from countdown_api import keys as contract_keys
 from countdown_providers.bank_holidays.main import BankHolidaysProvider
-from countdown_providers.bikes_stub.main import BikesStubProvider
-from countdown_providers.bikes_stub.simulation import Station, parse_position, simulate
 from countdown_providers.entur.main import EnturProvider
 from countdown_providers.floods.main import FloodsProvider
 from countdown_providers.lametro.main import LaMetroProvider
@@ -43,7 +41,6 @@ from countdown_providers.weather.main import WeatherProvider
 from countdown_shared.entur.entur_source import EnturSource
 from countdown_shared.store import config, developer, frame_record, keys, pairing, parcels, reader, render_queue
 from countdown_shared.store.bank_holidays import StoredBankHolidays
-from countdown_shared.store.bikes import StoredBikes
 from countdown_shared.store.energy import StoredEnergy
 from countdown_shared.store.floods import StoredFloods
 from countdown_shared.store.location import StoredLocation
@@ -288,7 +285,6 @@ STOPS = [
 LOCATIONS_EXAMPLES = LOCATION["locations"] + fixtures.load("location_us.json")["locations"]
 NWS = fixtures.load("nws.json")
 MTA_ALERTS = fixtures.load("mta_alerts.json")
-BIKES = fixtures.load("bikes.json")
 
 
 def assert_round_trips[M: BaseModel](model: type[M], value: dict) -> M:
@@ -404,22 +400,3 @@ def test_the_mta_alerts_provider_writes_the_contracts_alerts():
     provider = MtaAlertsProvider(SESSION)
     assert provider.output_key("MTA:127") == MTA_ALERTS["key"]
     assert provider.ttl_s == MTA_ALERTS["ttl_s"]
-
-
-@pytest.mark.parametrize("example", BIKES["positions"], ids=[example["key"] for example in BIKES["positions"]])
-def test_the_bikes_stub_writes_the_contracts_bikes(example):
-    assert StoredBikes is models.StoredBikes
-    stored = assert_round_trips(StoredBikes, example["value"])
-
-    provider = BikesStubProvider(SESSION)
-    position = example["key"].removeprefix(contract_keys.BIKES_PREFIX)
-    assert provider.output_key(position) == example["key"]
-    assert provider.ttl_s == BIKES["ttl_s"]
-    # What it makes up at the example's position, from the example's stations, reads as the contract's too.
-    stations = [
-        Station(id=s.id, name=s.name, latitude=s.latitude, longitude=s.longitude, capacity=s.capacity)
-        for s in stored.stations
-        if s.system_id == "lyft_nyc"
-    ]
-    made_up = simulate(*parse_position(position), stations, stored.fetched_at)
-    assert models.StoredBikes.model_validate_json(made_up.model_dump_json()) == made_up

@@ -13,9 +13,9 @@ SECRETS_DIR="$(cd "$2" && pwd)"
 export SECRETS_DIR
 cd "$(dirname "$0")"
 
-# The dev-only services (the compose profile `dev`: the bikes stub, which writes made-up bikes under the real keys) run
-# on the dev host alone. deploy.yml sets COUNTDOWN_ENVIRONMENT to the GitHub environment it deploys to; anything but
-# `dev` (production, or a deploy by hand that doesn't say) runs without them, whatever COMPOSE_PROFILES the shell had.
+# The dev-only services (the compose profile `dev`, none at the moment) run on the dev host alone. deploy.yml sets
+# COUNTDOWN_ENVIRONMENT to the GitHub environment it deploys to; anything but `dev` (production, or a deploy by hand
+# that doesn't say) runs without them, whatever COMPOSE_PROFILES the shell had.
 if [ "${COUNTDOWN_ENVIRONMENT:-}" = dev ]; then
   export COMPOSE_PROFILES=dev
 else

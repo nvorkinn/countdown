@@ -1,0 +1,27 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 15,
+  "version": "2.3",
+  "data": {
+    "nb": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "{{base}}/oslobysykkel/system_information.json"
+        },
+        {
+          "name": "vehicle_types",
+          "url": "{{base}}/oslobysykkel/vehicle_types.json"
+        },
+        {
+          "name": "station_information",
+          "url": "{{base}}/oslobysykkel/station_information.json"
+        },
+        {
+          "name": "station_status",
+          "url": "{{base}}/oslobysykkel/station_status.json"
+        }
+      ]
+    }
+  }
+}

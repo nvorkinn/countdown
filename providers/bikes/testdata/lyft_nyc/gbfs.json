@@ -1,0 +1,55 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 60,
+  "version": "2.3",
+  "data": {
+    "en": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "{{base}}/lyft_nyc/en/system_information.json"
+        },
+        {
+          "name": "station_information",
+          "url": "{{base}}/lyft_nyc/en/station_information.json"
+        },
+        {
+          "name": "station_status",
+          "url": "{{base}}/lyft_nyc/en/station_status.json"
+        },
+        {
+          "name": "free_bike_status",
+          "url": "{{base}}/lyft_nyc/en/free_bike_status.json"
+        },
+        {
+          "name": "vehicle_types",
+          "url": "{{base}}/lyft_nyc/en/vehicle_types.json"
+        }
+      ]
+    },
+    "fr": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "{{base}}/lyft_nyc/fr/system_information.json"
+        },
+        {
+          "name": "station_information",
+          "url": "{{base}}/lyft_nyc/fr/station_information.json"
+        },
+        {
+          "name": "station_status",
+          "url": "{{base}}/lyft_nyc/fr/station_status.json"
+        },
+        {
+          "name": "free_bike_status",
+          "url": "{{base}}/lyft_nyc/fr/free_bike_status.json"
+        },
+        {
+          "name": "vehicle_types",
+          "url": "{{base}}/lyft_nyc/fr/vehicle_types.json"
+        }
+      ]
+    }
+  }
+}

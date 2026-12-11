@@ -1,0 +1,21 @@
+{
+  "last_updated": "2026-12-09T08:32:49Z",
+  "ttl": 3600,
+  "version": "3.0",
+  "data": {
+    "feeds": [
+      {
+        "name": "system_information",
+        "url": "{{base}}/rydeoslo/system_information"
+      },
+      {
+        "name": "vehicle_status",
+        "url": "{{base}}/rydeoslo/vehicle_status"
+      },
+      {
+        "name": "vehicle_types",
+        "url": "{{base}}/rydeoslo/vehicle_types"
+      }
+    ]
+  }
+}

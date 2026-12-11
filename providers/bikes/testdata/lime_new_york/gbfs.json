@@ -1,0 +1,31 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 0,
+  "version": "2.2",
+  "data": {
+    "en": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "{{base}}/lime_new_york/system_information"
+        },
+        {
+          "name": "station_information",
+          "url": "{{base}}/lime_new_york/station_information"
+        },
+        {
+          "name": "station_status",
+          "url": "{{base}}/lime_new_york/station_status"
+        },
+        {
+          "name": "free_bike_status",
+          "url": "{{base}}/lime_new_york/free_bike_status"
+        },
+        {
+          "name": "vehicle_types",
+          "url": "{{base}}/lime_new_york/vehicle_types"
+        }
+      ]
+    }
+  }
+}

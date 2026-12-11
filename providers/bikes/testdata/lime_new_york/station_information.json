@@ -1,0 +1,17 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 0,
+  "version": "2.2",
+  "data": {
+    "stations": [
+      {
+        "station_id": "08873e77-1d83-4b60-b9be-d383bbaa479f",
+        "name": "[Manhattan] W 44 St & 8 Ave",
+        "lat": 40.75762,
+        "lon": -73.98512,
+        "is_virtual_station": true,
+        "capacity": 24
+      }
+    ]
+  }
+}

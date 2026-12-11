@@ -1,0 +1,24 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 3600,
+  "version": "3.0",
+  "data": {
+    "system_id": "voioslo",
+    "languages": [
+      "en"
+    ],
+    "name": [
+      {
+        "text": "VOI",
+        "language": "en"
+      }
+    ],
+    "operator": [
+      {
+        "text": "Voi Technology",
+        "language": "en"
+      }
+    ],
+    "timezone": "Europe/Oslo"
+  }
+}

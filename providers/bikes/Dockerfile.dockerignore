@@ -1,0 +1,9 @@
+# The build needs only this module's sources and the api/ submodule's Go package.
+*
+!api/go.mod
+!api/go.sum
+!api/go
+!providers/bikes/go.mod
+!providers/bikes/go.sum
+!providers/bikes/*.go
+providers/bikes/*_test.go

@@ -1,0 +1,54 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 15,
+  "version": "2.3",
+  "data": {
+    "stations": [
+      {
+        "station_id": "437",
+        "name": "Olaf Ryes plass",
+        "address": "Olaf Ryes plass",
+        "lat": 59.92262,
+        "lon": 10.7581,
+        "is_virtual_station": false,
+        "capacity": 18
+      },
+      {
+        "station_id": "421",
+        "name": "Schous plass",
+        "address": "Schous plass",
+        "lat": 59.92025,
+        "lon": 10.76054,
+        "is_virtual_station": false,
+        "capacity": 15
+      },
+      {
+        "station_id": "390",
+        "name": "Birkelunden",
+        "address": "Birkelunden",
+        "lat": 59.9259,
+        "lon": 10.76046,
+        "is_virtual_station": false,
+        "capacity": 24
+      },
+      {
+        "station_id": "556",
+        "name": "Sofienbergparken nord",
+        "address": "Sofienbergparken nord",
+        "lat": 59.92284,
+        "lon": 10.76606,
+        "is_virtual_station": false,
+        "capacity": 21
+      },
+      {
+        "station_id": "6026",
+        "name": "Østbanehallen",
+        "address": "Østbanehallen",
+        "lat": 59.9105,
+        "lon": 10.7505,
+        "is_virtual_station": false,
+        "capacity": 35
+      }
+    ]
+  }
+}

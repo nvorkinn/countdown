@@ -1,7 +1,8 @@
-# Findings the "Scan image" steps of tests.yml's `renderer-image` and `providers-image` jobs accept. Those steps already
-# skip vulnerabilities with no fix yet (ignore-unfixed), so anything here HAS a fix, just not one we can apply. Every
-# entry carries `exp:`: past that date the finding fails CI again, so it gets re-checked rather than forgotten. Prefer a
-# real fix in the Dockerfiles over an entry here, and deleting an entry over extending its date.
+# Findings the "Scan image" steps of tests.yml's `renderer-image` and `providers-image` jobs (and bikes.yml's `image`)
+# accept. Those steps already skip vulnerabilities with no fix yet (ignore-unfixed), so anything here HAS a fix, just
+# not one we can apply. Every entry carries `exp:`: past that date the finding fails CI again, so it gets re-checked
+# rather than forgotten. Prefer a real fix in the Dockerfiles over an entry here, and deleting an entry over extending
+# its date.
 #
 # Fixed at the source rather than accepted here: both images uninstall pip once their packages are in (pip's own
 # vendored msgpack, setuptools and urllib3 were flagged), and take Debian's security updates to base-image packages

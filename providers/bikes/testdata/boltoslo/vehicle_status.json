@@ -1,0 +1,27 @@
+{
+  "last_updated": "2026-12-11T17:59:30Z",
+  "ttl": 60,
+  "version": "3.0",
+  "data": {
+    "vehicles": [
+      {
+        "vehicle_id": "YBO:Vehicle:f71893d3-ca6a-4686-906c-2fa6eb8db621",
+        "lat": 59.923,
+        "lon": 10.759,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YBO:VehicleType:1df21533",
+        "current_range_meters": 300000.0
+      },
+      {
+        "vehicle_id": "YBO:Vehicle:f71893d3-ca6a-4686-906c-2fa6eb8db622",
+        "lat": 59.9296,
+        "lon": 10.7154,
+        "is_reserved": false,
+        "is_disabled": false,
+        "vehicle_type_id": "YBO:VehicleType:a4762863",
+        "current_range_meters": 9000.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "last_updated": 1797011970,
+  "ttl": 15,
+  "version": "2.3",
+  "data": {
+    "system_id": "oslobysykkel",
+    "language": "nb",
+    "name": "Oslo Bysykkel",
+    "operator": "UIP Oslo Bysykkel AS",
+    "timezone": "Europe/Oslo"
+  }
+}

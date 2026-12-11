@@ -85,7 +85,7 @@ jobs:
           # means empty, and the compose file and the code then fall back to the production site's.
           COUNTDOWN_APP_HOST: ${{ vars.COUNTDOWN_APP_HOST }}
           COUNTDOWN_SITE_NAME: ${{ vars.COUNTDOWN_SITE_NAME }}
-          # Which environment this is. deploy.sh runs the dev-only services (the compose profile `dev`: the bikes stub,
-          # which writes made-up bikes) only when it's dev, never for prod. No setting turns them on anywhere else.
+          # Which environment this is. deploy.sh runs the dev-only services (the compose profile `dev`, none at the
+          # moment) only when it's dev, never for prod. No setting turns them on anywhere else.
           COUNTDOWN_ENVIRONMENT: ${{ inputs.environment }}
         run: bash renderer/deploy/deploy.sh "$TAG" "$RUNNER_TEMP/secrets"

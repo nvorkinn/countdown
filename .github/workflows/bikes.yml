@@ -1,0 +1,109 @@
+name: Bikes provider
+
+# The Go bike-share provider (providers/bikes), only when it, the api submodule it builds against, or this file
+# changes. all-checks.yml lists this workflow, so the Global PR Status waits for it when it runs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - providers/bikes/**
+      - api
+      - .github/workflows/bikes.yml
+  pull_request:
+    paths:
+      - providers/bikes/**
+      - api
+      - .github/workflows/bikes.yml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: providers/bikes
+
+jobs:
+  # Every check runs even when one before it fails (`!cancelled()`), so a run reports all of them.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # go.mod replaces countdown-api with the submodule, at the commit this one records.
+      - name: Check out the API contract submodule
+        working-directory: .
+        run: git submodule update --init
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: providers/bikes/go.mod
+          cache-dependency-path: providers/bikes/go.sum
+
+      - name: Check go.mod and go.sum are tidy
+        if: ${{ !cancelled() }}
+        run: go mod tidy -diff
+
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::not gofmt-formatted: $unformatted"
+            gofmt -d .
+            exit 1
+          fi
+
+      - name: Run go vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
+
+      - name: Run tests
+        if: ${{ !cancelled() }}
+        run: go test -race ./...
+
+      # golangci-lint's default linters; no config of its own.
+      - name: Run golangci-lint
+        if: ${{ !cancelled() }}
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.16.0
+          working-directory: providers/bikes
+
+  image:
+    # The image (providers/bikes/Dockerfile), so a broken one shows up here rather than at release time. Built for
+    # amd64 only; the release builds arm64 too.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out the API contract submodule
+        run: git submodule update --init
+
+      - name: Build image
+        run: docker build -f providers/bikes/Dockerfile -t countdown-provider-bikes:ci .
+
+      # As tests.yml's image scans: fixable HIGH/CRITICAL vulnerabilities (here the Go standard library's and modules'
+      # in the binary) and misconfigurations, with .trivyignore's accepted findings.
+      - name: Scan image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: countdown-provider-bikes:ci
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          exit-code: "1"
+
+      - name: Check the image's entrypoint and user
+        # The compose service has no command: the entrypoint is the provider.
+        run: |
+          test "$(docker image inspect -f '{{json .Config.Entrypoint}}' countdown-provider-bikes:ci)" = '["/usr/local/bin/countdown-provider-bikes"]'
+          test "$(docker image inspect -f '{{.Config.User}}' countdown-provider-bikes:ci)" = nonroot

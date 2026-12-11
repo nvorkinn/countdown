@@ -3,11 +3,11 @@
 name: providers
 
 services:
-  # The providers (see ../../providers/README.md): one per API, all from the one image, each picking its provider by
-  # `command`. They fetch what the broker's subscriptions in Redis ask for and write it back there, on the host's Redis
-  # (host networking). Every deploy starts and upgrades them; REDIS_PASSWORD (redis.env, and TFL_APP_KEY in tfl.env for the
-  # TfL providers, OPENAI_API_KEY in openai.env for the backgrounds) is in the secrets files the deploy fetched from
-  # OpenBao (secrets-map.json), and a missing one fails the deploy rather than start them unauthenticated.
+  # The providers (see ../../providers/README.md): one per API, all but bikes from the one image, each picking its
+  # provider by `command`. They fetch what the broker's subscriptions in Redis ask for and write it back there, on the
+  # host's Redis (host networking). Every deploy starts and upgrades them; REDIS_PASSWORD (redis.env, and TFL_APP_KEY in
+  # tfl.env for the TfL providers, OPENAI_API_KEY in openai.env for the backgrounds) is in the secrets files the deploy
+  # fetched from OpenBao (secrets-map.json), and a missing one fails the deploy rather than start them unauthenticated.
   tfl:
     image: ghcr.io/nvorkinn/countdown-providers:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}
     command: countdown-provider-tfl
@@ -244,6 +244,22 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # Bike-share availability near the subscribed positions (v1:sub:bikes), from public GBFS feeds. Go, in its own image,
+  # whose entrypoint is the provider.
+  bikes:
+    image: ghcr.io/nvorkinn/countdown-provider-bikes:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}
+    pull_policy: always
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ${SECRETS_DIR:?set by deploy.sh}/redis.env
+    logging:
+      driver: json-file
+      options:
+        tag: provider-bikes
+        max-size: 10m
+        max-file: "3"
+
   # The weather panel's AI-made backgrounds for the places the paired touchscreens show (v1:sub:background), one per
   # part of each place's day, from OpenAI's image model (OPENAI_API_KEY, in openai.env). A picture takes about a
   # minute, so it gets longer than the default 10 s to finish the one it's making when it's stopped.
@@ -265,27 +281,5 @@ services:
       driver: json-file
       options:
         tag: provider-background
-        max-size: 10m
-        max-file: "3"
-
-  # DEV ONLY: made-up New York bike share at v1:bikes:<position> (Citi Bike's real stations with simulated counts, and
-  # simulated Lime e-bikes), so the touchscreen's bikes card and Bikes tab can be tried against a real server before
-  # the real provider exists. Production has a real kiosk in Manhattan, which must never show fake bikes, so the service
-  # is in the `dev` profile: compose leaves it out unless COMPOSE_PROFILES names it, which deploy.sh sets only for the
-  # dev environment's deploy. Remove this service (and countdown_providers/bikes_stub) as soon as the Go `bikes`
-  # provider ships: two writers on the same keys would fight.
-  bikes-stub:
-    profiles: [dev]
-    image: ghcr.io/nvorkinn/countdown-providers:${COUNTDOWN_RENDERER_VERSION:?set by deploy.sh}
-    command: countdown-provider-bikes-stub
-    pull_policy: always
-    restart: unless-stopped
-    network_mode: host
-    env_file:
-      - ${SECRETS_DIR:?set by deploy.sh}/redis.env
-    logging:
-      driver: json-file
-      options:
-        tag: provider-bikes-stub
         max-size: 10m
         max-file: "3"

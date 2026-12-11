@@ -1,7 +1,8 @@
 name: Bump countdown-api
 
 # Points api at countdown-api's main, on one fixed branch, chore/bump-countdown-api, relocks uv.lock to match (api is a
-# workspace member, so the lock records countdown-api's own dependencies), and opens a PR for
+# workspace member, so the lock records countdown-api's own dependencies) and tidies providers/bikes' go.mod (which
+# builds against the submodule), and opens a PR for
 # it, or updates the one already open: every push to countdown-api's main lands on the same branch and PR. countdown-api
 # starts it with a `countdown-api-main` repository_dispatch (its dispatch-submodule-bumps.yml). It also runs when a
 # push to main moves the submodule, so a feature PR that brings its own bump closes the bot's PR once merged. It can
@@ -51,6 +52,12 @@ jobs:
           version-file: ".tool-versions"
           enable-cache: false
 
+      # For `go mod tidy` in providers/bikes, whose go.mod replaces countdown-api with the submodule.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: providers/bikes/go.mod
+          cache: false
+
       - name: Move the submodule to countdown-api's main and open or update the PR
         env:
           GH_TOKEN: ${{ secrets.COUNTDOWN_API_BUMP_TOKEN }}
@@ -77,17 +84,20 @@ jobs:
 
           if git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" >/dev/null; then
             git switch -C "$BRANCH" "origin/$BRANCH"
-            # Keep the PR mergeable. A conflict on the pin or uv.lock alone is settled with main's, as both are set anew
-            # below.
+            # Keep the PR mergeable. A conflict on the pin, uv.lock or providers/bikes' go.mod and go.sum alone is
+            # settled with main's, as all are set anew below.
             if ! git merge --no-edit origin/main; then
               conflicts="$(git diff --name-only --diff-filter=U)"
-              if grep -qvxF -e "$SUBMODULE" -e uv.lock <<<"$conflicts"; then
+              locks=(uv.lock providers/bikes/go.mod providers/bikes/go.sum)
+              if grep -qvxF -e "$SUBMODULE" -e uv.lock -e providers/bikes/go.mod -e providers/bikes/go.sum <<<"$conflicts"; then
                 git merge --abort
-                echo "::error::Merging main into $BRANCH conflicts beyond $SUBMODULE and uv.lock: merge it by hand."
+                echo "::error::Merging main into $BRANCH conflicts beyond $SUBMODULE and its lock files: merge it by hand."
                 exit 1
               fi
               if grep -qxF "$SUBMODULE" <<<"$conflicts"; then pin "$base"; fi
-              if grep -qxF uv.lock <<<"$conflicts"; then git checkout --theirs uv.lock && git add uv.lock; fi
+              for lock in "${locks[@]}"; do
+                if grep -qxF "$lock" <<<"$conflicts"; then git checkout --theirs "$lock" && git add "$lock"; fi
+              done
               git commit --no-edit
             fi
           else
@@ -107,6 +117,11 @@ jobs:
           uv lock
           if ! git diff --quiet uv.lock; then
             git commit -m "Relock uv.lock for $SUBMODULE at ${new:0:7}" uv.lock
+          fi
+          # providers/bikes builds against the submodule too (a replace in its go.mod), and CI checks it's tidy.
+          (cd providers/bikes && go mod tidy)
+          if ! git diff --quiet providers/bikes/go.mod providers/bikes/go.sum; then
+            git commit -m "Tidy providers/bikes for $SUBMODULE at ${new:0:7}" providers/bikes/go.mod providers/bikes/go.sum
           fi
 
           pr="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
