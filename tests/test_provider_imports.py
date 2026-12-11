@@ -8,6 +8,7 @@ import pytest
 PROVIDERS = [
     "background",
     "bank_holidays",
+    "bikes_stub",
     "bins",
     "entur",
     "entur_situations",
