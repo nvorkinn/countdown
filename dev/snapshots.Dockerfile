@@ -3,7 +3,7 @@
 # third-party packages and the one downloaded font; the repo is mounted at run time, never copied in.
 
 # Pinned by digest: the manifest list, so linux/amd64 and linux/arm64 both resolve from it.
-ARG PYTHON_IMAGE=python:3.15-slim@sha256:41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381
+ARG PYTHON_IMAGE=python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 FROM ${PYTHON_IMAGE}
 
 # fribidi turns on Pillow's Raqm text layout, which the snapshots are drawn with.
@@ -13,7 +13,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libfribidi0 gcc libc6-dev make \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
