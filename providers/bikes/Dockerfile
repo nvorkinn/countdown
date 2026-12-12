@@ -1,6 +1,6 @@
 # countdown-provider-bikes: the bike-share provider, a static Go binary. The build context is the repository root, as
 # go.mod replaces countdown-api with the api/ submodule (../../api).
-FROM golang:1.26-trixie AS build
+FROM golang:1.27-trixie AS build
 
 WORKDIR /src/providers/bikes
 COPY api/go.mod api/go.sum /src/api/
